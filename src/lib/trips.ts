@@ -1,0 +1,71 @@
+import { Trip } from "@/types/trip";
+
+export const trips: Trip[] = [
+  {
+    id: "trip-kazakhstan",
+    slug: "kazakhstan-summer-circuit",
+    title: "Kazakhstan Summer Circuit",
+    destination: "Almaty, Kazakhstan",
+    duration: "6D / 5N",
+    startDate: "2026-06-12",
+    priceFrom: 48999,
+    tokenAmount: 9999,
+    seatsLeft: 7,
+    rating: 4.9,
+    inclusions: ["Hotel stay", "Daily breakfast", "Local transfers", "Trip host"],
+    exclusions: ["Flights", "Personal expenses", "Visa fees"],
+    highlights: ["Kolsai Lake", "Charyn Canyon", "City nightlife walk"],
+    itinerary: [
+      {
+        dayNumber: 1,
+        title: "Arrival in Almaty",
+        summary: "Airport pickup, check-in, evening orientation walk.",
+        activities: ["Group meet & greet", "Welcome dinner"],
+      },
+      {
+        dayNumber: 2,
+        title: "Mountains & lakes",
+        summary: "Full day exploring alpine scenery.",
+        activities: ["Kolsai Lake", "Optional horse ride"],
+      },
+    ],
+    testimonials: [],
+  },
+  {
+    id: "trip-thailand",
+    slug: "thailand-island-vibes",
+    title: "Thailand Island Vibes",
+    destination: "Phuket + Krabi, Thailand",
+    duration: "5D / 4N",
+    startDate: "2026-07-04",
+    priceFrom: 42999,
+    tokenAmount: 8999,
+    seatsLeft: 11,
+    rating: 4.8,
+    inclusions: ["Resort stay", "Breakfast", "Island tour", "Airport transfers"],
+    exclusions: ["Lunch and dinner", "Adventure add-ons", "Travel insurance"],
+    highlights: ["Phi Phi cruise", "Sunset beach party", "Night market tour"],
+    itinerary: [],
+    testimonials: [],
+  },
+  {
+    id: "trip-uzbekistan",
+    slug: "uzbekistan-heritage-trail",
+    title: "Uzbekistan Heritage Trail",
+    destination: "Tashkent + Samarkand",
+    duration: "7D / 6N",
+    startDate: "2026-08-14",
+    priceFrom: 52999,
+    tokenAmount: 11999,
+    seatsLeft: 4,
+    rating: 5,
+    inclusions: ["Boutique stay", "Breakfast + 2 dinners", "Intercity train", "Guide"],
+    exclusions: ["Flights", "Visa", "Lunch"],
+    highlights: ["Registan Square", "Local food crawl", "Handicraft markets"],
+    itinerary: [],
+    testimonials: [],
+  },
+];
+
+export const getTripBySlug = (slug: string) =>
+  trips.find((trip) => trip.slug === slug);
