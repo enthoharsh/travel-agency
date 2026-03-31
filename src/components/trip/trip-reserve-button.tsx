@@ -48,6 +48,10 @@ export function TripReserveButton({
 }: TripReserveButtonProps) {
   const [phase, setPhase] = useState<"idle" | "opening" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [personCount, setPersonCount] = useState(1);
 
   const soldOut = seatsLeft <= 0;
 
@@ -64,6 +68,15 @@ export function TripReserveButton({
     );
   }
 
+  const normalizedPhone = phone.replace(/[^\d+]/g, "");
+  const maxPersons = Math.max(1, Math.min(4, seatsLeft));
+  const safePersonCount = Math.min(personCount, maxPersons);
+  const totalToken = tokenAmount * safePersonCount;
+  const hasValidIdentity =
+    fullName.trim().length >= 2 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) &&
+    /^\+?\d{8,15}$/.test(normalizedPhone);
+
   async function handlePay() {
     setErrorMessage("");
     setPhase("opening");
@@ -73,7 +86,15 @@ export function TripReserveButton({
       const res = await fetch("/api/payments/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tripSlug }),
+        body: JSON.stringify({
+          tripSlug,
+          customer: {
+            fullName: fullName.trim(),
+            email: email.trim().toLowerCase(),
+            phone: normalizedPhone,
+          },
+          personCount: safePersonCount,
+        }),
       });
       const data = (await res.json()) as { error?: string; orderId?: string; keyId?: string; amount?: number; currency?: string; tripTitle?: string };
 
@@ -92,6 +113,11 @@ export function TripReserveButton({
         name: "The Nomad Project",
         description: `Trip token — ${data.tripTitle ?? tripTitle}`,
         order_id: data.orderId,
+        prefill: {
+          name: fullName.trim(),
+          email: email.trim().toLowerCase(),
+          contact: normalizedPhone,
+        },
         handler: async (response: {
           razorpay_payment_id: string;
           razorpay_order_id: string;
@@ -140,10 +166,66 @@ export function TripReserveButton({
           {errorMessage}
         </p>
       )}
+      <div className={cn("mb-3 grid gap-2", isCompact ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2")}>
+        <input
+          type="text"
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+          placeholder="Full name"
+          autoComplete="name"
+          className={cn(
+            "rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none ring-0 transition",
+            "focus:border-slate-500",
+          )}
+        />
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Email"
+          autoComplete="email"
+          className={cn(
+            "rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none ring-0 transition",
+            "focus:border-slate-500",
+          )}
+        />
+        <input
+          type="tel"
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          placeholder="Phone (with country code)"
+          autoComplete="tel"
+          className={cn(
+            "rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none ring-0 transition",
+            isCompact ? "" : "sm:col-span-2",
+            "focus:border-slate-500",
+          )}
+        />
+        <label
+          className={cn(
+            "flex items-center justify-between rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-700",
+            isCompact ? "" : "sm:col-span-2",
+          )}
+        >
+          <span>Persons</span>
+          <select
+            value={safePersonCount}
+            onChange={(e) => setPersonCount(Number.parseInt(e.target.value, 10) || 1)}
+            className="rounded-md border border-slate-300 bg-white px-2 py-1 text-sm"
+            aria-label="Number of persons"
+          >
+            {Array.from({ length: maxPersons }, (_, i) => i + 1).map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
       <button
         type="button"
         onClick={handlePay}
-        disabled={soldOut || phase === "opening"}
+        disabled={soldOut || phase === "opening" || !hasValidIdentity}
         className={cn(
           "inline-flex w-full items-center justify-center gap-2 rounded-full font-semibold text-white shadow-md transition-all hover:brightness-110 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60",
           isCompact ? "min-h-[44px] px-4 py-2 text-sm" : "py-3.5 text-sm",
@@ -159,16 +241,17 @@ export function TripReserveButton({
           "Sold out"
         ) : (
           <>
-            Reserve with token
+            Reserve {safePersonCount > 1 ? `${safePersonCount} seats` : "with token"}
             {isCompact && (
-              <span className="text-white/80">· Rs. {tokenAmount.toLocaleString("en-IN")}</span>
+              <span className="text-white/80">· Rs. {totalToken.toLocaleString("en-IN")}</span>
             )}
           </>
         )}
       </button>
       {!isCompact && (
         <p className="mt-2 text-center text-xs text-slate-500">
-          Secure checkout via Razorpay (cards, UPI, netbanking in live mode).
+          Token total: Rs. {totalToken.toLocaleString("en-IN")} ({safePersonCount} person
+          {safePersonCount > 1 ? "s" : ""}). Max 4 persons per payment.
         </p>
       )}
     </div>

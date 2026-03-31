@@ -3,6 +3,13 @@ import { getDb } from "@/lib/mongodb";
 export type ConfirmedPaymentRow = {
   paymentId: string;
   orderId: string;
+  personCount: number;
+  bookingIntentId?: string | null;
+  customer?: {
+    fullName?: string;
+    email?: string;
+    phone?: string;
+  } | null;
   tripSlug: string;
   tripTitle: string;
   amountPaise: number;
@@ -15,7 +22,8 @@ export type ConfirmedPaymentRow = {
 export type TripBookingSummary = {
   tripSlug: string;
   tripTitle: string;
-  bookingCount: number;
+  bookingCount: number; // payments count
+  personsBooked: number;
   totalAmountPaise: number;
   currency: string;
 };
@@ -35,11 +43,25 @@ function clampSkip(raw: string | null): number {
   return Math.min(n, 100_000);
 }
 
+function parseDateStart(raw: string | null): Date | null {
+  if (!raw) return null;
+  const d = new Date(`${raw}T00:00:00.000Z`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function parseDateEnd(raw: string | null): Date | null {
+  if (!raw) return null;
+  const d = new Date(`${raw}T23:59:59.999Z`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 /**
  * Paginated list of captured token payments (operational "bookings" from Razorpay flow).
  */
 export async function listConfirmedPayments(params: {
   tripSlug?: string | null;
+  fromDate?: Date | null;
+  toDate?: Date | null;
   limit: number;
   skip: number;
 }): Promise<{ items: ConfirmedPaymentRow[]; total: number }> {
@@ -47,6 +69,12 @@ export async function listConfirmedPayments(params: {
   const filter: Record<string, unknown> = { status: "captured" };
   if (params.tripSlug?.trim()) {
     filter.tripSlug = params.tripSlug.trim();
+  }
+  if (params.fromDate || params.toDate) {
+    filter.createdAt = {
+      ...(params.fromDate ? { $gte: params.fromDate } : {}),
+      ...(params.toDate ? { $lte: params.toDate } : {}),
+    };
   }
 
   const col = db.collection("payments");
@@ -64,6 +92,20 @@ export async function listConfirmedPayments(params: {
     items: items.map((doc) => ({
       paymentId: String(doc.paymentId),
       orderId: String(doc.orderId),
+      personCount:
+        typeof doc.personCount === "number" && Number.isFinite(doc.personCount) && doc.personCount > 0
+          ? Math.floor(doc.personCount)
+          : 1,
+      bookingIntentId: doc.bookingIntentId != null ? String(doc.bookingIntentId) : null,
+      customer:
+        doc.customer && typeof doc.customer === "object"
+          ? {
+              fullName:
+                typeof doc.customer.fullName === "string" ? String(doc.customer.fullName) : undefined,
+              email: typeof doc.customer.email === "string" ? String(doc.customer.email) : undefined,
+              phone: typeof doc.customer.phone === "string" ? String(doc.customer.phone) : undefined,
+            }
+          : null,
       tripSlug: String(doc.tripSlug),
       tripTitle: String(doc.tripTitle),
       amountPaise: Number(doc.amountPaise),
@@ -87,11 +129,21 @@ export async function listConfirmedPayments(params: {
 /**
  * Aggregate counts and amounts per trip (for dashboards / capacity planning).
  */
-export async function summarizeBookingsByTrip(tripSlug?: string | null): Promise<TripBookingSummary[]> {
+export async function summarizeBookingsByTrip(params?: {
+  tripSlug?: string | null;
+  fromDate?: Date | null;
+  toDate?: Date | null;
+}): Promise<TripBookingSummary[]> {
   const db = await getDb();
   const match: Record<string, unknown> = { status: "captured" };
-  if (tripSlug?.trim()) {
-    match.tripSlug = tripSlug.trim();
+  if (params?.tripSlug?.trim()) {
+    match.tripSlug = params.tripSlug.trim();
+  }
+  if (params?.fromDate || params?.toDate) {
+    match.createdAt = {
+      ...(params.fromDate ? { $gte: params.fromDate } : {}),
+      ...(params.toDate ? { $lte: params.toDate } : {}),
+    };
   }
 
   const rows = await db
@@ -100,6 +152,7 @@ export async function summarizeBookingsByTrip(tripSlug?: string | null): Promise
       _id: string;
       tripTitle: string;
       count: number;
+      personsBooked: number;
       totalAmountPaise: number;
       currency: string;
     }>([
@@ -109,6 +162,11 @@ export async function summarizeBookingsByTrip(tripSlug?: string | null): Promise
           _id: "$tripSlug",
           tripTitle: { $first: "$tripTitle" },
           count: { $sum: 1 },
+          personsBooked: {
+            $sum: {
+              $cond: [{ $gt: ["$personCount", 0] }, "$personCount", 1],
+            },
+          },
           totalAmountPaise: { $sum: "$amountPaise" },
           currency: { $first: "$currency" },
         },
@@ -121,6 +179,7 @@ export async function summarizeBookingsByTrip(tripSlug?: string | null): Promise
     tripSlug: r._id,
     tripTitle: r.tripTitle ?? r._id,
     bookingCount: r.count,
+    personsBooked: Number(r.personsBooked) || 0,
     totalAmountPaise: Number(r.totalAmountPaise) || 0,
     currency: r.currency ?? "INR",
   }));
@@ -129,14 +188,24 @@ export async function summarizeBookingsByTrip(tripSlug?: string | null): Promise
 export function parseBookingsQuery(searchParams: URLSearchParams): {
   view: "list" | "summary";
   tripSlug: string | null;
+  fromDate: Date | null;
+  toDate: Date | null;
+  fromDateRaw: string;
+  toDateRaw: string;
   limit: number;
   skip: number;
 } {
   const view = searchParams.get("view") === "summary" ? "summary" : "list";
   const tripSlug = searchParams.get("tripSlug")?.trim() || null;
+  const fromDateRaw = searchParams.get("fromDate")?.trim() || "";
+  const toDateRaw = searchParams.get("toDate")?.trim() || "";
   return {
     view,
     tripSlug,
+    fromDate: parseDateStart(fromDateRaw),
+    toDate: parseDateEnd(toDateRaw),
+    fromDateRaw,
+    toDateRaw,
     limit: clampLimit(searchParams.get("limit")),
     skip: clampSkip(searchParams.get("skip")),
   };

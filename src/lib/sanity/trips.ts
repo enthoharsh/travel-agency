@@ -1,4 +1,5 @@
 import { trips as fallbackTrips } from "@/lib/trips";
+import { getDb } from "@/lib/mongodb";
 import type { ItineraryDay, Trip, TripTestimonial } from "@/types/trip";
 import { hasSanityEnv, sanityClient } from "./client";
 import { tripBySlugQuery, tripsQuery } from "./queries";
@@ -86,9 +87,106 @@ function toTrip(item: SanityTrip): Trip {
   };
 }
 
+async function getOccupiedSeatsByTripSlug(slug: string): Promise<number> {
+  try {
+    const db = await getDb();
+    const now = new Date();
+    const [capturedRow, heldRow] = await Promise.all([
+      db.collection("payments").aggregate<{ total: number }>([
+        { $match: { status: "captured", tripSlug: slug } },
+        {
+          $group: {
+            _id: null,
+            total: {
+              $sum: {
+                $cond: [{ $gt: ["$personCount", 0] }, "$personCount", 1],
+              },
+            },
+          },
+        },
+      ]).next(),
+      db.collection("booking_intents").aggregate<{ total: number }>([
+        {
+          $match: {
+            status: "initiated",
+            tripSlug: slug,
+            expiresAt: { $gt: now },
+          },
+        },
+        {
+          $group: {
+            _id: null,
+            total: {
+              $sum: {
+                $cond: [{ $gt: ["$personCount", 0] }, "$personCount", 1],
+              },
+            },
+          },
+        },
+      ]).next(),
+    ]);
+    return Number(capturedRow?.total ?? 0) + Number(heldRow?.total ?? 0);
+  } catch {
+    return 0;
+  }
+}
+
+async function getOccupiedSeatsByTripSlugs(slugs: string[]): Promise<Map<string, number>> {
+  try {
+    const db = await getDb();
+    const now = new Date();
+    const [capturedRows, heldRows] = await Promise.all([
+      db.collection("payments").aggregate<{ _id: string; total: number }>([
+        { $match: { status: "captured", tripSlug: { $in: slugs } } },
+        {
+          $group: {
+            _id: "$tripSlug",
+            total: {
+              $sum: {
+                $cond: [{ $gt: ["$personCount", 0] }, "$personCount", 1],
+              },
+            },
+          },
+        },
+      ]).toArray(),
+      db.collection("booking_intents").aggregate<{ _id: string; total: number }>([
+        {
+          $match: {
+            status: "initiated",
+            tripSlug: { $in: slugs },
+            expiresAt: { $gt: now },
+          },
+        },
+      {
+        $group: {
+            _id: "$tripSlug",
+          total: {
+            $sum: {
+              $cond: [{ $gt: ["$personCount", 0] }, "$personCount", 1],
+            },
+          },
+        },
+        },
+      ]).toArray(),
+    ]);
+    const out = new Map<string, number>();
+    for (const row of capturedRows) out.set(row._id, Number(row.total) || 0);
+    for (const row of heldRows) out.set(row._id, (out.get(row._id) ?? 0) + (Number(row.total) || 0));
+    return out;
+  } catch {
+    return new Map();
+  }
+}
+
+function withEffectiveSeats(base: Trip, paidSeats: number): Trip {
+  const remaining = Math.max(0, base.seatsLeft - paidSeats);
+  return { ...base, seatsLeft: remaining };
+}
+
 export async function getTrips() {
   if (!hasSanityEnv || !sanityClient) {
-    return fallbackTrips;
+    const seatMap = await getOccupiedSeatsByTripSlugs(fallbackTrips.map((t) => t.slug));
+    return fallbackTrips.map((t) => withEffectiveSeats(t, seatMap.get(t.slug) ?? 0));
   }
 
   try {
@@ -96,7 +194,9 @@ export async function getTrips() {
     if (!data?.length) {
       return fallbackTrips;
     }
-    return data.map(toTrip);
+    const mapped = data.map(toTrip);
+    const seatMap = await getOccupiedSeatsByTripSlugs(mapped.map((t) => t.slug));
+    return mapped.map((t) => withEffectiveSeats(t, seatMap.get(t.slug) ?? 0));
   } catch (error) {
     console.error("Failed to fetch trips from Sanity", error);
     return fallbackTrips;
@@ -105,7 +205,10 @@ export async function getTrips() {
 
 export async function getTripBySlug(slug: string) {
   if (!hasSanityEnv || !sanityClient) {
-    return fallbackTrips.find((trip) => trip.slug === slug);
+    const trip = fallbackTrips.find((t) => t.slug === slug);
+    if (!trip) return undefined;
+    const occupiedSeats = await getOccupiedSeatsByTripSlug(slug);
+    return withEffectiveSeats(trip, occupiedSeats);
   }
 
   try {
@@ -113,7 +216,9 @@ export async function getTripBySlug(slug: string) {
     if (!data) {
       return fallbackTrips.find((trip) => trip.slug === slug);
     }
-    return toTrip(data);
+    const trip = toTrip(data);
+    const occupiedSeats = await getOccupiedSeatsByTripSlug(slug);
+    return withEffectiveSeats(trip, occupiedSeats);
   } catch (error) {
     console.error("Failed to fetch trip by slug from Sanity", error);
     return fallbackTrips.find((trip) => trip.slug === slug);

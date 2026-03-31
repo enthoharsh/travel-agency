@@ -3,34 +3,47 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Compass } from "lucide-react";
+import { Compass, Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
+// import { Button } from "@/components/ui/button"; // Agar shadcn use kar rahe ho, nahi toh normal button use karo
+
+const NAV_LINKS = [
+  { href: "/trips", label: "Trips" },
+  { href: "/blog", label: "Journal" },
+  { href: "/community", label: "Community" },
+];
 
 export function SiteNavbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
 
   const isHome = pathname === "/";
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
+    const onScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const onHero = isHome && !scrolled;
+  // Close mobile menu on route change
+  useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
+
+  const onHero = isHome && !scrolled && !isOpen;
 
   return (
     <header
       className={cn(
-        "fixed left-0 right-0 top-0 z-50 transition-all duration-500 ease-out",
+        "fixed inset-x-0 top-0 z-50 transition-all duration-300 ease-in-out",
         onHero
-          ? "border-transparent bg-gradient-to-b from-slate-950/50 to-transparent"
-          : "border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-md",
+          ? "bg-transparent py-4"
+          : "border-b border-slate-200/60 bg-white/80 py-3 backdrop-blur-lg shadow-sm"
       )}
     >
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 md:h-[4.25rem]">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-6">
+        {/* Logo Section */}
         <Link
           href="/"
           className={cn(
@@ -53,35 +66,75 @@ export function SiteNavbar() {
           </span>
         </Link>
 
-        <nav className="flex items-center gap-1 md:gap-2">
-          {[
-            { href: "/trips", label: "Trips" },
-            { href: "/blog", label: "Journal" },
-            { href: "/community", label: "Community" },
-          ].map((item) => (
+        {/* Desktop Navigation */}
+        <nav className="hidden items-center gap-1 md:flex">
+          {NAV_LINKS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               className={cn(
-                "relative px-3 py-2 text-sm font-medium transition-colors after:absolute after:bottom-1 after:left-3 after:right-3 after:h-px after:origin-left after:scale-x-0 after:rounded-full after:bg-current after:transition-transform after:duration-300 hover:after:scale-x-100",
-                onHero ? "text-white/90 hover:text-white" : "text-slate-600 hover:text-slate-900",
+                "relative px-4 py-2 text-sm font-medium transition-colors",
+                onHero 
+                  ? "text-white/80 hover:text-white" 
+                  : "text-slate-600 hover:text-slate-950"
               )}
             >
               {item.label}
+              {pathname === item.href && (
+                <span className={cn(
+                  "absolute inset-x-4 -bottom-1 h-0.5 rounded-full",
+                  onHero ? "bg-amber-400" : "bg-orange-500"
+                )} />
+              )}
             </Link>
           ))}
           <Link
             href="/legal/contact-us"
             className={cn(
-              "ml-1 inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold transition-all duration-300 hover:scale-[1.03] active:scale-[0.98]",
+              "ml-4 rounded-full px-5 py-2.5 text-sm font-semibold transition-all hover:scale-105 active:scale-95",
               onHero
-                ? "bg-white text-slate-900 shadow-lg shadow-black/20 hover:bg-amber-50"
-                : "bg-gradient-to-r from-slate-900 to-slate-800 text-white shadow-md shadow-slate-900/20 hover:from-slate-800 hover:to-slate-700",
+                ? "bg-white text-slate-900 shadow-xl"
+                : "bg-slate-900 text-white shadow-md shadow-slate-900/20"
             )}
           >
             Contact
           </Link>
         </nav>
+
+        {/* Mobile Menu Toggle */}
+        <button
+          onClick={() => setIsOpen(!isOpen)}
+          className={cn(
+            "flex size-10 items-center justify-center rounded-lg md:hidden",
+            onHero ? "text-white" : "text-slate-900"
+          )}
+        >
+          {isOpen ? <X className="size-6" /> : <Menu className="size-6" />}
+        </button>
+      </div>
+
+      {/* Mobile Menu Overlay */}
+      <div
+        className={cn(
+          "absolute inset-x-0 top-full flex flex-col gap-4 border-b border-slate-200 bg-white p-6 shadow-xl transition-all duration-300 md:hidden",
+          isOpen ? "translate-y-0 opacity-100" : "-translate-y-10 opacity-0 pointer-events-none"
+        )}
+      >
+        {NAV_LINKS.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className="text-lg font-medium text-slate-900"
+          >
+            {item.label}
+          </Link>
+        ))}
+        <Link
+          href="/legal/contact-us"
+          className="mt-2 w-full rounded-xl bg-orange-500 py-4 text-center font-bold text-white"
+        >
+          Contact Us
+        </Link>
       </div>
     </header>
   );

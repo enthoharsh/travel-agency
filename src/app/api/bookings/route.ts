@@ -26,7 +26,11 @@ export async function GET(request: Request) {
 
   try {
     if (q.view === "summary") {
-      const summary = await summarizeBookingsByTrip(q.tripSlug);
+      const summary = await summarizeBookingsByTrip({
+        tripSlug: q.tripSlug,
+        fromDate: q.fromDate,
+        toDate: q.toDate,
+      });
       return NextResponse.json({
         ok: true,
         view: "summary" as const,
@@ -37,6 +41,8 @@ export async function GET(request: Request) {
 
     const { items, total } = await listConfirmedPayments({
       tripSlug: q.tripSlug,
+      fromDate: q.fromDate,
+      toDate: q.toDate,
       limit: q.limit,
       skip: q.skip,
     });
