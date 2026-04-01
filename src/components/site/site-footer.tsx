@@ -25,7 +25,7 @@ export function SiteFooter({ settings }: SiteFooterProps) {
 
   return (
     <footer className="border-t border-slate-200/80 bg-slate-950 text-slate-300">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-14 md:grid-cols-2 lg:grid-cols-4">
+      <div className="section-shell grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">
           <p className="font-[family-name:var(--font-display)] text-lg font-medium text-white">
             {brand}
@@ -39,7 +39,7 @@ export function SiteFooter({ settings }: SiteFooterProps) {
               href={ig}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-amber-500/90"
+              className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-amber-500/90 hover:text-slate-950"
               aria-label="Instagram"
             >
               <svg className="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -50,7 +50,7 @@ export function SiteFooter({ settings }: SiteFooterProps) {
               href={x}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-amber-500/90"
+              className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-amber-500/90 hover:text-slate-950"
               aria-label="X (Twitter)"
             >
               <svg className="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -61,7 +61,7 @@ export function SiteFooter({ settings }: SiteFooterProps) {
               href={fb}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-amber-500/90"
+              className="flex size-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-amber-500/90 hover:text-slate-950"
               aria-label="Facebook"
             >
               <svg className="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -160,7 +160,7 @@ export function SiteFooter({ settings }: SiteFooterProps) {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-5 py-6 text-xs text-slate-500 sm:flex-row">
+        <div className="section-shell flex flex-col items-center justify-between gap-3 py-6 text-xs text-slate-500 sm:flex-row">
           <p>
             © {new Date().getFullYear()} {brand}. All rights reserved.
           </p>

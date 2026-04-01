@@ -42,7 +42,7 @@ export function SiteNavbar() {
           : "border-b border-slate-200/60 bg-white/80 py-3 backdrop-blur-lg shadow-sm"
       )}
     >
-      <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-6">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-5 md:px-6">
         {/* Logo Section */}
         <Link
           href="/"
@@ -73,10 +73,10 @@ export function SiteNavbar() {
               key={item.href}
               href={item.href}
               className={cn(
-                "relative px-4 py-2 text-sm font-medium transition-colors",
+                "relative rounded-full px-4 py-2 text-sm font-medium transition-colors",
                 onHero 
-                  ? "text-white/80 hover:text-white" 
-                  : "text-slate-600 hover:text-slate-950"
+                  ? "text-white/80 hover:bg-white/10 hover:text-white" 
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
               )}
             >
               {item.label}
@@ -91,7 +91,7 @@ export function SiteNavbar() {
           <Link
             href="/legal/contact-us"
             className={cn(
-              "ml-4 rounded-full px-5 py-2.5 text-sm font-semibold transition-all hover:scale-105 active:scale-95",
+              "ml-4 inline-flex min-h-[44px] items-center rounded-full px-5 py-2.5 text-sm font-semibold transition-all hover:scale-105 active:scale-95",
               onHero
                 ? "bg-white text-slate-900 shadow-xl"
                 : "bg-slate-900 text-white shadow-md shadow-slate-900/20"
@@ -104,9 +104,12 @@ export function SiteNavbar() {
         {/* Mobile Menu Toggle */}
         <button
           onClick={() => setIsOpen(!isOpen)}
+          aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={isOpen}
+          aria-controls="mobile-nav-menu"
           className={cn(
-            "flex size-10 items-center justify-center rounded-lg md:hidden",
-            onHero ? "text-white" : "text-slate-900"
+            "flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg md:hidden",
+            onHero ? "text-white" : "text-slate-900",
           )}
         >
           {isOpen ? <X className="size-6" /> : <Menu className="size-6" />}
@@ -115,6 +118,7 @@ export function SiteNavbar() {
 
       {/* Mobile Menu Overlay */}
       <div
+        id="mobile-nav-menu"
         className={cn(
           "absolute inset-x-0 top-full flex flex-col gap-4 border-b border-slate-200 bg-white p-6 shadow-xl transition-all duration-300 md:hidden",
           isOpen ? "translate-y-0 opacity-100" : "-translate-y-10 opacity-0 pointer-events-none"
@@ -124,14 +128,17 @@ export function SiteNavbar() {
           <Link
             key={item.href}
             href={item.href}
-            className="text-lg font-medium text-slate-900"
+            className={cn(
+              "rounded-lg px-3 py-2 text-lg font-medium transition-colors",
+              pathname === item.href ? "bg-amber-50 text-amber-800" : "text-slate-900 hover:bg-slate-100",
+            )}
           >
             {item.label}
           </Link>
         ))}
         <Link
           href="/legal/contact-us"
-          className="mt-2 w-full rounded-xl bg-orange-500 py-4 text-center font-bold text-white"
+          className="btn-primary mt-2 w-full"
         >
           Contact Us
         </Link>

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { CalendarDays, ChevronRight, ShieldCheck, Users } from "lucide-react";
 import type { Trip } from "@/types/trip";
 import { resolveTripImageUrl, resolveTripRating } from "@/lib/trip-media";
 import { StarRating } from "@/components/shared/star-rating";
@@ -57,6 +57,20 @@ export function TripPageHero({ trip }: TripPageHeroProps) {
             ·
           </span>
           <StarRating value={rating} scoreClassName="text-white/90" />
+        </div>
+        <div className="mt-6 flex flex-wrap gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/95">
+            <CalendarDays className="size-3.5" />
+            Confirmed departure
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/95">
+            <Users className="size-3.5" />
+            Small group format
+          </span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white/95">
+            <ShieldCheck className="size-3.5" />
+            Razorpay secured token
+          </span>
         </div>
       </div>
     </section>

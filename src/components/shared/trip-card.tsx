@@ -36,7 +36,7 @@ export function TripCard({ trip, className }: TripCardProps) {
   return (
     <article
       className={cn(
-        "group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-md shadow-slate-900/5 transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10",
+        "card-base group flex h-full flex-col overflow-hidden shadow-md shadow-slate-900/5 transition-all duration-500 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-slate-900/10",
         className,
       )}
     >
@@ -58,7 +58,7 @@ export function TripCard({ trip, className }: TripCardProps) {
       </Link>
 
       <div className="flex flex-1 flex-col p-5">
-        <h3 className="font-[family-name:var(--font-display)] text-xl font-semibold tracking-tight text-slate-900">
+        <h3 className="display-heading text-xl font-semibold">
           {trip.title}
         </h3>
         <p className="mt-2 text-sm text-slate-600">
@@ -77,7 +77,7 @@ export function TripCard({ trip, className }: TripCardProps) {
         </div>
         <Link
           href={`/trips/${trip.slug}`}
-          className="mt-5 inline-flex w-full items-center justify-center rounded-full bg-gradient-to-r from-slate-900 to-slate-800 py-3 text-sm font-semibold text-white shadow-md transition-all duration-300 hover:scale-[1.02] hover:from-slate-800 hover:to-slate-700 active:scale-[0.98]"
+          className="btn-dark mt-5 w-full"
         >
           View trip
         </Link>

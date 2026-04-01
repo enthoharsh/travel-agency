@@ -5,12 +5,18 @@
 :root {
   --background: #ffffff;
   --foreground: #0f172a;
+  --surface: #f8fafc;
+  --brand-600: #d97706;
+  --brand-500: #f59e0b;
+  --brand-400: #fbbf24;
+  --container-max: 72rem;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
@@ -21,5 +27,39 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+}
+
+@layer components {
+  .section-shell {
+    @apply mx-auto w-full max-w-6xl px-5;
+  }
+
+  .section-spacing {
+    @apply py-16 md:py-24;
+  }
+
+  .display-heading {
+    @apply font-[family-name:var(--font-display)] tracking-tight text-slate-900;
+  }
+
+  .card-base {
+    @apply rounded-2xl border border-slate-200/80 bg-white shadow-sm;
+  }
+
+  .btn-primary {
+    @apply inline-flex min-h-[48px] items-center justify-center rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-950/30 transition-all duration-300 hover:scale-[1.02] hover:from-amber-400 hover:to-orange-500 active:scale-[0.98];
+  }
+
+  .btn-dark {
+    @apply inline-flex min-h-[48px] items-center justify-center rounded-full bg-gradient-to-r from-slate-900 to-slate-800 px-8 py-3 text-sm font-semibold text-white shadow-md transition-all duration-300 hover:from-slate-800 hover:to-slate-700 active:scale-[0.98];
+  }
+
+  .btn-ghost-light {
+    @apply inline-flex min-h-[48px] items-center justify-center rounded-full border border-white/30 bg-white/10 px-8 py-3 text-sm font-semibold text-white backdrop-blur-md transition-all duration-300 hover:scale-[1.02] hover:border-white/50 hover:bg-white/20 active:scale-[0.98];
+  }
+
+  .field-base {
+    @apply w-full rounded-xl border border-slate-200 bg-slate-50/90 px-4 py-3 text-sm text-slate-900 outline-none transition-shadow focus:border-amber-400/80 focus:bg-white focus:ring-2 focus:ring-amber-400/30;
   }
 }

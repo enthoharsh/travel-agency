@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, Sparkles, XCircle } from "lucide-react";
+import { CheckCircle2, ShieldCheck, Sparkles, XCircle } from "lucide-react";
 import { JsonLd } from "@/components/seo/json-ld";
 import { TripPageHero } from "@/components/trip/trip-page-hero";
 import { TripItinerary } from "@/components/trip/trip-itinerary";
@@ -64,9 +64,28 @@ export default async function TripDetailPage({ params }: TripDetailPageProps) {
       <TripPageHero trip={trip} />
 
       <div className="relative z-10 mx-auto w-full max-w-6xl px-5 pt-10 md:pt-14">
+        <section className="mb-8 rounded-2xl border border-slate-200/80 bg-gradient-to-r from-amber-50/60 via-white to-white p-4 md:p-5">
+          <div className="flex items-center gap-2.5 overflow-x-auto pb-1 text-xs font-semibold uppercase tracking-wide text-slate-700 md:flex-wrap md:overflow-visible">
+            <a href="#trip-highlights" className="rounded-full bg-white px-3 py-1.5 ring-1 ring-slate-200 transition-colors hover:bg-slate-50">
+              Highlights
+            </a>
+            <a href="#trip-itinerary" className="rounded-full bg-white px-3 py-1.5 ring-1 ring-slate-200 transition-colors hover:bg-slate-50">
+              Itinerary
+            </a>
+            <a href="#trip-inclusions" className="rounded-full bg-white px-3 py-1.5 ring-1 ring-slate-200 transition-colors hover:bg-slate-50">
+              Inclusions
+            </a>
+            <a href="#trip-enquiry" className="rounded-full bg-white px-3 py-1.5 ring-1 ring-slate-200 transition-colors hover:bg-slate-50">
+              Talk to team
+            </a>
+            <span className="whitespace-nowrap rounded-full bg-emerald-50 px-3 py-1.5 text-emerald-800 ring-1 ring-emerald-200">
+              {trip.seatsLeft} seats currently available
+            </span>
+          </div>
+        </section>
         <div className="grid gap-10 lg:grid-cols-[1fr_380px] lg:items-start lg:gap-12">
           <div className="space-y-8">
-            <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-lg shadow-slate-900/5 md:p-8">
+            <section id="trip-highlights" className="scroll-mt-28 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-lg shadow-slate-900/5 md:p-8">
               <div className="flex items-center gap-2">
                 <Sparkles className="size-5 text-amber-600" aria-hidden />
                 <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold text-slate-900 md:text-2xl">
@@ -83,9 +102,11 @@ export default async function TripDetailPage({ params }: TripDetailPageProps) {
               </ul>
             </section>
 
-            <TripItinerary days={trip.itinerary} />
+            <div id="trip-itinerary" className="scroll-mt-28">
+              <TripItinerary days={trip.itinerary} />
+            </div>
 
-            <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-lg shadow-slate-900/5 md:p-8">
+            <section id="trip-inclusions" className="scroll-mt-28 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-lg shadow-slate-900/5 md:p-8">
               <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold text-slate-900 md:text-2xl">
                 Inclusions
               </h2>
@@ -131,10 +152,19 @@ export default async function TripDetailPage({ params }: TripDetailPageProps) {
                   Token: Rs. {trip.tokenAmount.toLocaleString("en-IN")}
                 </p>
                 <p className="mt-3 text-sm font-semibold text-amber-800">Only {trip.seatsLeft} seats left</p>
+                <div className="mt-4 rounded-xl border border-emerald-200/80 bg-emerald-50/80 p-3 text-xs text-emerald-900">
+                  <p className="inline-flex items-center gap-1.5 font-semibold">
+                    <ShieldCheck className="size-4" />
+                    Secure booking reassurance
+                  </p>
+                  <p className="mt-1.5 leading-relaxed">
+                    Token payments are processed via Razorpay and each booking gets tracked against customer details.
+                  </p>
+                </div>
 
                 <a
                   href="#trip-enquiry"
-                  className="mt-6 flex w-full items-center justify-center rounded-full bg-gradient-to-r from-amber-500 to-orange-600 py-3.5 text-sm font-semibold text-white shadow-md transition-all hover:from-amber-400 hover:to-orange-500"
+                  className="btn-primary mt-6 flex w-full"
                 >
                   Enquire now
                 </a>

@@ -7,7 +7,7 @@ export function HeroTripSearch() {
     <form
       action="/trips"
       method="get"
-      className="mt-10 w-full max-w-3xl rounded-2xl border border-white/20 bg-white/10 p-2 shadow-2xl shadow-black/20 backdrop-blur-md md:flex md:items-stretch md:gap-2 md:p-2"
+      className="mt-8 w-full max-w-3xl rounded-2xl border border-white/20 bg-white/10 p-2 shadow-2xl shadow-black/20 backdrop-blur-md md:mt-10 md:flex md:items-stretch md:gap-2"
     >
       <label className="sr-only" htmlFor="hero-destination">
         Destination
@@ -17,31 +17,45 @@ export function HeroTripSearch() {
         name="destination"
         type="search"
         placeholder="Where to?"
-        className="w-full rounded-xl border-0 bg-white/95 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400/80 md:flex-1"
+        className="field-base min-h-[46px] border-0 bg-white/95 focus:ring-amber-400/80 md:flex-1"
       />
       <label className="sr-only" htmlFor="hero-month">
         Month
       </label>
-      <input
+      <select
         id="hero-month"
         name="month"
-        type="text"
-        placeholder="Month"
-        className="mt-2 w-full rounded-xl border-0 bg-white/95 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400/80 md:mt-0 md:w-36"
-      />
+        className="field-base mt-2 min-h-[46px] border-0 bg-white/95 focus:ring-amber-400/80 md:mt-0 md:w-36"
+        defaultValue=""
+      >
+        <option value="">Any month</option>
+        <option value="April">April</option>
+        <option value="May">May</option>
+        <option value="June">June</option>
+        <option value="July">July</option>
+        <option value="August">August</option>
+        <option value="September">September</option>
+        <option value="October">October</option>
+        <option value="November">November</option>
+        <option value="December">December</option>
+      </select>
       <label className="sr-only" htmlFor="hero-budget">
         Budget
       </label>
-      <input
+      <select
         id="hero-budget"
         name="budget"
-        type="text"
-        placeholder="Budget"
-        className="mt-2 w-full rounded-xl border-0 bg-white/95 px-4 py-3 text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400/80 md:mt-0 md:w-36"
-      />
+        className="field-base mt-2 min-h-[46px] border-0 bg-white/95 focus:ring-amber-400/80 md:mt-0 md:w-36"
+        defaultValue=""
+      >
+        <option value="">Any budget</option>
+        <option value="under-60000">Under Rs. 60k</option>
+        <option value="60000-90000">Rs. 60k - 90k</option>
+        <option value="90000-plus">Rs. 90k+</option>
+      </select>
       <button
         type="submit"
-        className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-900/30 transition-all duration-300 hover:scale-[1.02] hover:from-amber-400 hover:to-orange-500 active:scale-[0.98] md:mt-0 md:w-auto md:shrink-0"
+        className="btn-primary mt-2 w-full min-h-[46px] gap-2 rounded-xl px-5 md:mt-0 md:w-auto md:shrink-0"
       >
         <Search className="size-4" />
         Search

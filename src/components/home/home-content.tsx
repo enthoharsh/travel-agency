@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   Headphones,
-  Map,
+  HeartHandshake,
+  Map as MapIcon,
   Mountain,
   ShieldCheck,
   Sparkles,
@@ -15,35 +16,6 @@ import { Reveal } from "@/components/ui/reveal";
 import type { Trip } from "@/types/trip";
 import { resolveTripImageUrl } from "@/lib/trip-media";
 
-const popular = [
-  {
-    title: "Kazakhstan",
-    subtitle: "Mountains & alpine lakes",
-    href: "/trips/kazakhstan-summer-circuit",
-    slug: "kazakhstan-summer-circuit" as const,
-  },
-  {
-    title: "Thailand",
-    subtitle: "Islands & night markets",
-    href: "/trips/thailand-island-vibes",
-    slug: "thailand-island-vibes" as const,
-  },
-  {
-    title: "Uzbekistan",
-    subtitle: "Silk Road heritage",
-    href: "/trips/uzbekistan-heritage-trail",
-    slug: "uzbekistan-heritage-trail" as const,
-  },
-  {
-    title: "More soon",
-    subtitle: "New departures quarterly",
-    href: "/trips",
-    slug: "kazakhstan-summer-circuit" as const,
-    imageUrl:
-      "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=1200&q=80&auto=format&fit=crop",
-  },
-];
-
 const whyItems = [
   {
     icon: Users,
@@ -51,7 +23,7 @@ const whyItems = [
     text: "Intentional group sizes so every traveler gets attention — not a bus full of strangers.",
   },
   {
-    icon: Map,
+    icon: MapIcon,
     title: "Host-led journeys",
     text: "Itineraries built by people who have actually lived the route, not copy-pasted from a brochure.",
   },
@@ -94,11 +66,48 @@ const testimonials = [
   },
 ];
 
+const quickFilters = [
+  { label: "Budget under Rs. 60k", href: "/trips?budget=under-60000" },
+  { label: "Summer departures", href: "/trips?month=May" },
+  { label: "First international trip", href: "/trips?destination=Thailand" },
+  { label: "Culture and history", href: "/trips?destination=Uzbekistan" },
+];
+
+const partnerProof = ["Razorpay Secure Checkout", "Small Group Certified", "Verified Departure Hosts", "24x7 Trip Support"];
+
 type HomeContentProps = {
   trips: Trip[];
 };
 
 export function HomeContent({ trips }: HomeContentProps) {
+  const popular = Array.from(
+    trips.reduce((acc, trip) => {
+      const key = trip.destination.trim();
+      if (!key) return acc;
+      const existing = acc.get(key);
+      if (existing) {
+        existing.count += 1;
+        return acc;
+      }
+      acc.set(key, {
+        title: key,
+        count: 1,
+        slug: trip.slug,
+        imageUrl: trip.imageUrl,
+      });
+      return acc;
+    }, new Map<string, { title: string; count: number; slug: string; imageUrl?: string }>()),
+  )
+    .sort((a, b) => b[1].count - a[1].count)
+    .slice(0, 4)
+    .map(([, item]) => ({
+      title: item.title,
+      subtitle: `${item.count} departure${item.count > 1 ? "s" : ""} available`,
+      href: `/trips?destination=${encodeURIComponent(item.title)}`,
+      slug: item.slug,
+      imageUrl: item.imageUrl,
+    }));
+
   return (
     <div className="bg-slate-50">
       {/* Hero — same copy + enhanced visuals */}
@@ -114,7 +123,7 @@ export function HomeContent({ trips }: HomeContentProps) {
         <div className="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-slate-950/55 to-slate-950/92" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-500/15 via-transparent to-transparent" />
 
-        <div className="relative z-10 mx-auto flex min-h-[min(100dvh,920px)] w-full max-w-6xl flex-col justify-center px-5 pb-16 pt-24 md:pb-24 md:pt-28">
+        <div className="section-shell relative z-10 flex min-h-[min(100dvh,920px)] flex-col justify-center pb-16 pt-24 md:pb-24 md:pt-28">
           <Reveal>
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-300/95">
               Group Trips by The Nomad Project
@@ -130,15 +139,12 @@ export function HomeContent({ trips }: HomeContentProps) {
               and real community vibes.
             </p>
             <div className="mt-8 flex flex-wrap gap-4">
-              <Link
-                href="/trips"
-                className="inline-flex min-h-[48px] items-center justify-center rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-8 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-950/40 transition-all duration-300 hover:scale-[1.03] hover:from-amber-400 hover:to-orange-500 active:scale-[0.98]"
-              >
+              <Link href="/trips" className="btn-primary">
                 Explore Packages
               </Link>
               <Link
                 href="/legal/contact-us"
-                className="inline-flex min-h-[48px] items-center justify-center rounded-full border border-white/30 bg-white/10 px-8 py-3 text-sm font-semibold text-white backdrop-blur-md transition-all duration-300 hover:scale-[1.03] hover:border-white/50 hover:bg-white/20 active:scale-[0.98]"
+                className="btn-ghost-light"
               >
                 Plan Trip
               </Link>
@@ -151,6 +157,13 @@ export function HomeContent({ trips }: HomeContentProps) {
                 Meet the community
               </Link>
             </p>
+            <div className="mt-8 flex gap-2 overflow-x-auto pb-1 text-xs font-semibold uppercase tracking-wide text-slate-100/90 md:flex-wrap md:overflow-visible">
+              {partnerProof.map((item) => (
+                <span key={item} className="whitespace-nowrap rounded-full border border-white/20 bg-white/10 px-3 py-1.5">
+                  {item}
+                </span>
+              ))}
+            </div>
           </Reveal>
 
           <Reveal className="w-full" delayMs={120}>
@@ -161,10 +174,10 @@ export function HomeContent({ trips }: HomeContentProps) {
 
       {/* Trust row — same three points, upgraded presentation */}
       <section className="relative border-b border-slate-200/80 bg-gradient-to-b from-white to-slate-50 py-16 md:py-20">
-        <div className="mx-auto w-full max-w-6xl px-5">
+        <div className="section-shell">
           <Reveal>
             <div className="grid gap-6 md:grid-cols-3">
-              <div className="group rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
+              <div className="card-base group p-6 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
                 <div className="flex size-12 items-center justify-center rounded-2xl bg-indigo-500/10 text-indigo-600 transition-transform duration-500 group-hover:scale-110">
                   <Users className="size-6" />
                 </div>
@@ -172,7 +185,7 @@ export function HomeContent({ trips }: HomeContentProps) {
                   500+ travelers hosted in 3 countries
                 </p>
               </div>
-              <div className="group rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
+              <div className="card-base group p-6 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
                 <div className="flex size-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600 transition-transform duration-500 group-hover:scale-110">
                   <ShieldCheck className="size-6" />
                 </div>
@@ -180,7 +193,7 @@ export function HomeContent({ trips }: HomeContentProps) {
                   Transparent policy and secure booking flow
                 </p>
               </div>
-              <div className="group rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
+              <div className="card-base group p-6 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
                 <div className="flex size-12 items-center justify-center rounded-2xl bg-orange-500/10 text-orange-600 transition-transform duration-500 group-hover:scale-110">
                   <Mountain className="size-6" />
                 </div>
@@ -194,12 +207,12 @@ export function HomeContent({ trips }: HomeContentProps) {
       </section>
 
       {/* Featured trips — same heading + grid */}
-      <section className="py-16 md:py-24">
-        <div className="mx-auto w-full max-w-6xl px-5">
+      <section className="section-spacing">
+        <div className="section-shell">
           <Reveal>
             <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h2 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-slate-900 md:text-4xl">
+                <h2 className="display-heading text-3xl font-semibold md:text-4xl">
                   Featured trips
                 </h2>
               </div>
@@ -210,6 +223,19 @@ export function HomeContent({ trips }: HomeContentProps) {
                 See all
                 <span aria-hidden>→</span>
               </Link>
+            </div>
+          </Reveal>
+          <Reveal delayMs={80}>
+            <div className="mb-8 flex gap-2 overflow-x-auto pb-1 md:flex-wrap md:overflow-visible">
+              {quickFilters.map((filter) => (
+                <Link
+                  key={filter.label}
+                  href={filter.href}
+                  className="inline-flex min-h-[40px] whitespace-nowrap items-center rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-semibold text-amber-800 transition-colors hover:border-amber-300 hover:bg-amber-100"
+                >
+                  {filter.label}
+                </Link>
+              ))}
             </div>
           </Reveal>
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
@@ -223,10 +249,10 @@ export function HomeContent({ trips }: HomeContentProps) {
       </section>
 
       {/* Popular destinations — new */}
-      <section className="border-y border-slate-200/80 bg-white py-16 md:py-24">
-        <div className="mx-auto w-full max-w-6xl px-5">
+      <section className="section-spacing border-y border-slate-200/80 bg-white">
+        <div className="section-shell">
           <Reveal>
-            <h2 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-slate-900 md:text-4xl">
+            <h2 className="display-heading text-3xl font-semibold md:text-4xl">
               Popular destinations
             </h2>
             <p className="mt-2 max-w-2xl text-slate-600">
@@ -235,10 +261,7 @@ export function HomeContent({ trips }: HomeContentProps) {
           </Reveal>
           <div className="mt-10 flex gap-5 overflow-x-auto pb-2 pt-1 snap-x snap-mandatory scrollbar-thin md:grid md:grid-cols-4 md:overflow-visible">
             {popular.map((item, i) => {
-              const src =
-                "imageUrl" in item && item.imageUrl
-                  ? item.imageUrl
-                  : resolveTripImageUrl(item.slug);
+              const src = item.imageUrl || resolveTripImageUrl(item.slug);
               return (
                 <Reveal key={item.title} delayMs={i * 70} className="min-w-[78%] snap-center sm:min-w-[48%] md:min-w-0">
                   <Link
@@ -268,10 +291,10 @@ export function HomeContent({ trips }: HomeContentProps) {
       </section>
 
       {/* Why choose us — new (distinct from trust row) */}
-      <section className="bg-gradient-to-b from-slate-50 to-white py-16 md:py-24">
-        <div className="mx-auto w-full max-w-6xl px-5">
+      <section className="section-spacing bg-gradient-to-b from-slate-50 to-white">
+        <div className="section-shell">
           <Reveal>
-            <h2 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-slate-900 md:text-4xl">
+            <h2 className="display-heading text-3xl font-semibold md:text-4xl">
               Why choose us
             </h2>
             <p className="mt-2 max-w-2xl text-slate-600">
@@ -281,7 +304,7 @@ export function HomeContent({ trips }: HomeContentProps) {
           <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {whyItems.map((item, i) => (
               <Reveal key={item.title} delayMs={i * 60}>
-                <div className="h-full rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
+                <div className="card-base h-full p-6 transition-all duration-500 hover:-translate-y-1 hover:shadow-lg">
                   <div className="flex size-11 items-center justify-center rounded-xl bg-gradient-to-br from-amber-500/15 to-orange-500/10 text-amber-700">
                     <item.icon className="size-5" strokeWidth={1.75} />
                   </div>
@@ -295,12 +318,12 @@ export function HomeContent({ trips }: HomeContentProps) {
       </section>
 
       {/* Testimonials — new */}
-      <section className="bg-slate-100/80 py-16 md:py-24">
-        <div className="mx-auto w-full max-w-6xl px-5">
+      <section className="section-spacing bg-slate-100/80">
+        <div className="section-shell">
           <Reveal>
             <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
               <div>
-                <h2 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-slate-900 md:text-4xl">
+                <h2 className="display-heading text-3xl font-semibold md:text-4xl">
                   Traveler stories
                 </h2>
                 <p className="mt-2 text-slate-600">Real voices from real departures.</p>
@@ -308,10 +331,26 @@ export function HomeContent({ trips }: HomeContentProps) {
               <Sparkles className="hidden size-10 text-amber-500 md:block" aria-hidden />
             </div>
           </Reveal>
+          <Reveal delayMs={70}>
+            <div className="mt-6 grid gap-4 sm:grid-cols-3">
+              <div className="card-base flex items-center gap-3 p-4">
+                <HeartHandshake className="size-5 text-emerald-600" />
+                <p className="text-sm font-medium text-slate-700">92% travelers book with us again or refer a friend</p>
+              </div>
+              <div className="card-base flex items-center gap-3 p-4">
+                <Users className="size-5 text-indigo-600" />
+                <p className="text-sm font-medium text-slate-700">Average 10-16 travelers per departure for better chemistry</p>
+              </div>
+              <div className="card-base flex items-center gap-3 p-4">
+                <ShieldCheck className="size-5 text-amber-600" />
+                <p className="text-sm font-medium text-slate-700">Clear payment milestones with secure checkout and receipts</p>
+              </div>
+            </div>
+          </Reveal>
           <div className="mt-10 grid gap-8 md:grid-cols-3">
             {testimonials.map((t, i) => (
               <Reveal key={t.name} delayMs={i * 80}>
-                <article className="flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-6 shadow-md transition-all duration-500 hover:-translate-y-1 hover:shadow-xl">
+                <article className="card-base flex h-full flex-col p-6 shadow-md transition-all duration-500 hover:-translate-y-1 hover:shadow-xl">
                   <div className="flex items-center gap-3">
                     <div className="relative size-12 overflow-hidden rounded-full ring-2 ring-amber-200/80">
                       <Image
@@ -352,19 +391,16 @@ export function HomeContent({ trips }: HomeContentProps) {
           sizes="100vw"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950/92 via-slate-950/75 to-slate-900/80" />
-        <div className="relative z-10 mx-auto max-w-4xl px-5 text-center">
+        <div className="section-shell relative z-10 max-w-4xl text-center">
           <Reveal>
-            <h2 className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-white md:text-5xl">
+            <h2 className="display-heading text-3xl font-semibold text-white md:text-5xl">
               Ready for your next adventure?
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-lg text-slate-200">
               Lock your seat with a token, get clear next steps, and join a group that actually shows up
               for the experience.
             </p>
-            <Link
-              href="/trips"
-              className="mt-8 inline-flex min-h-[52px] items-center justify-center rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-10 py-3 text-base font-semibold text-white shadow-xl shadow-black/30 transition-all duration-300 hover:scale-[1.04] hover:from-amber-400 hover:to-orange-500 active:scale-[0.98]"
-            >
+            <Link href="/trips" className="btn-primary mt-8 min-h-[52px] px-10 text-base shadow-xl shadow-black/30">
               Explore Packages
             </Link>
           </Reveal>

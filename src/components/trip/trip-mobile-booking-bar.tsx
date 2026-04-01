@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ShieldCheck } from "lucide-react";
 import { TripReserveButton } from "@/components/trip/trip-reserve-button";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +32,7 @@ export function TripMobileBookingBar({
       )}
     >
       <div className="mx-auto flex max-w-lg flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <p className="text-xs text-slate-500">From</p>
             <p className="truncate text-lg font-bold tabular-nums text-slate-900">
@@ -39,14 +40,11 @@ export function TripMobileBookingBar({
             </p>
             <p className="text-[11px] text-amber-800">{seatsLeft} seats left</p>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <Link
-              href={enquiryHref}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-5 text-sm font-semibold text-white shadow-md"
-            >
+          <div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:flex sm:items-center">
+            <Link href={enquiryHref} className="btn-primary min-h-[44px] px-4 text-sm shadow-md">
               Enquire
             </Link>
-            <div className="w-[140px]">
+            <div className="w-full sm:w-[140px]">
               <TripReserveButton
                 tripSlug={tripSlug}
                 tripTitle={tripTitle}
@@ -57,7 +55,8 @@ export function TripMobileBookingBar({
             </div>
           </div>
         </div>
-        <p className="text-center text-[10px] text-slate-400">
+        <p className="inline-flex items-center justify-center gap-1 text-center text-[10px] text-slate-500">
+          <ShieldCheck className="size-3" />
           Token Rs. {tokenAmount.toLocaleString("en-IN")} · Razorpay secure checkout
         </p>
       </div>

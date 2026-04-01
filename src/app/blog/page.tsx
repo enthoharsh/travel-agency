@@ -24,10 +24,10 @@ export default async function BlogIndexPage() {
 
   return (
     <div className="bg-gradient-to-b from-slate-50 to-white pb-20 pt-6 md:pt-10">
-      <section className="mx-auto w-full max-w-6xl px-5">
+      <section className="section-shell">
         <Reveal>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700/90">Journal</p>
-          <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight text-slate-900 md:text-4xl">
+          <h1 className="display-heading mt-2 text-3xl font-semibold md:text-4xl">
             Travel Stories &amp; Tips
           </h1>
           <p className="mt-3 max-w-2xl text-slate-600">

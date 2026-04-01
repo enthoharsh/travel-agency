@@ -62,6 +62,7 @@ export function TripEnquiryForm({ tripSlug, tripTitle, className }: TripEnquiryF
           "rounded-2xl border border-emerald-200/80 bg-emerald-50/90 p-6 text-center shadow-sm",
           className,
         )}
+        aria-live="polite"
       >
         <p className="font-semibold text-emerald-900">Thanks — we received your enquiry.</p>
         <p className="mt-2 text-sm text-emerald-800/90">
@@ -79,8 +80,8 @@ export function TripEnquiryForm({ tripSlug, tripTitle, className }: TripEnquiryF
   }
 
   return (
-    <div className={cn("rounded-2xl border border-slate-200/90 bg-white p-6 shadow-lg shadow-slate-900/5", className)}>
-      <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold text-slate-900">
+    <div className={cn("card-base p-6 shadow-lg shadow-slate-900/5", className)}>
+      <h2 className="display-heading text-xl font-semibold">
         Enquire about this trip
       </h2>
       <p className="mt-1 text-sm text-slate-600">
@@ -100,7 +101,7 @@ export function TripEnquiryForm({ tripSlug, tripTitle, className }: TripEnquiryF
             autoComplete="name"
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-sm text-slate-900 outline-none ring-amber-400/0 transition-shadow focus:border-amber-400/80 focus:bg-white focus:ring-2 focus:ring-amber-400/30"
+            className="field-base mt-1.5"
             placeholder="Your name"
           />
         </div>
@@ -116,7 +117,7 @@ export function TripEnquiryForm({ tripSlug, tripTitle, className }: TripEnquiryF
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-sm text-slate-900 outline-none transition-shadow focus:border-amber-400/80 focus:bg-white focus:ring-2 focus:ring-amber-400/30"
+            className="field-base mt-1.5"
             placeholder="you@example.com"
           />
         </div>
@@ -132,7 +133,7 @@ export function TripEnquiryForm({ tripSlug, tripTitle, className }: TripEnquiryF
             autoComplete="tel"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-sm text-slate-900 outline-none transition-shadow focus:border-amber-400/80 focus:bg-white focus:ring-2 focus:ring-amber-400/30"
+            className="field-base mt-1.5"
             placeholder="+91 …"
           />
         </div>
@@ -146,13 +147,13 @@ export function TripEnquiryForm({ tripSlug, tripTitle, className }: TripEnquiryF
             rows={3}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className="mt-1.5 w-full resize-y rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3 text-sm text-slate-900 outline-none transition-shadow focus:border-amber-400/80 focus:bg-white focus:ring-2 focus:ring-amber-400/30"
+            className="field-base mt-1.5 resize-y"
             placeholder="Dates, group size, questions…"
           />
         </div>
 
         {status === "error" && (
-          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">
+          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert" aria-live="assertive">
             {errorMessage}
           </p>
         )}
@@ -160,7 +161,7 @@ export function TripEnquiryForm({ tripSlug, tripTitle, className }: TripEnquiryF
         <button
           type="submit"
           disabled={status === "loading"}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-slate-900 to-slate-800 py-3.5 text-sm font-semibold text-white shadow-md transition-all hover:from-slate-800 hover:to-slate-700 disabled:cursor-not-allowed disabled:opacity-70"
+          className="btn-dark w-full gap-2 py-3.5 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {status === "loading" ? (
             <>
@@ -175,6 +176,9 @@ export function TripEnquiryForm({ tripSlug, tripTitle, className }: TripEnquiryF
           )}
         </button>
       </form>
+      <p className="mt-3 text-xs text-slate-500">
+        We typically respond within 2-6 hours on working days.
+      </p>
     </div>
   );
 }

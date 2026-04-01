@@ -13,7 +13,7 @@ export function TripItinerary({ days }: { days: ItineraryDay[] }) {
         </h2>
       </div>
       <p className="mt-2 text-sm text-slate-600">
-        Day-by-day plan — expand or trim in Sanity Studio per trip.
+        Day-by-day journey map with pacing that balances experiences and downtime.
       </p>
 
       <ol className="relative mt-8 space-y-0 border-l-2 border-amber-200/90 pl-8">
@@ -25,7 +25,7 @@ export function TripItinerary({ days }: { days: ItineraryDay[] }) {
             >
               {day.dayNumber}
             </span>
-            <div className="pt-0.5">
+            <div className="pt-0.5 rounded-xl border border-slate-100 bg-slate-50/60 p-4">
               <h3 className="font-[family-name:var(--font-display)] text-lg font-semibold text-slate-900">
                 {day.title}
               </h3>
