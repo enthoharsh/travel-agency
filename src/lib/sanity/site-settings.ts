@@ -4,6 +4,7 @@ import { siteSettingsQuery } from "./queries";
 
 type SanitySiteSettings = {
   siteTitle?: string | null;
+  logoUrl?: string | null;
   supportEmail?: string | null;
   supportPhone?: string | null;
   addressLine?: string | null;
@@ -16,6 +17,7 @@ function toSettings(row: SanitySiteSettings | null): SiteSettings | null {
   if (!row) return null;
   return {
     siteTitle: row.siteTitle ?? null,
+    logoUrl: row.logoUrl ?? null,
     supportEmail: row.supportEmail ?? null,
     supportPhone: row.supportPhone ?? null,
     addressLine: row.addressLine ?? null,

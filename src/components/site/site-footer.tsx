@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Mail, MapPin } from "lucide-react";
 import type { SiteSettings } from "@/types/site-settings";
@@ -16,6 +17,7 @@ type SiteFooterProps = {
 
 export function SiteFooter({ settings }: SiteFooterProps) {
   const brand = settings?.siteTitle?.trim() || "The Nomad Project";
+  const logoSrc = settings?.logoUrl?.trim() || "/logo.png";
   const email = settings?.supportEmail?.trim() || FALLBACK_EMAIL;
   const phone = settings?.supportPhone?.trim();
   const address = settings?.addressLine?.trim();
@@ -27,9 +29,12 @@ export function SiteFooter({ settings }: SiteFooterProps) {
     <footer className="border-t border-slate-200/80 bg-slate-950 text-slate-300">
       <div className="section-shell grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-4">
-          <p className="font-[family-name:var(--font-display)] text-lg font-medium text-white">
-            {brand}
-          </p>
+          <div className="flex items-center gap-3">
+            <div className="relative size-10 overflow-hidden rounded-full bg-white">
+              <Image src={logoSrc} alt={`${brand} logo`} fill className="object-contain p-1" sizes="40px" />
+            </div>
+            <p className="font-[family-name:var(--font-display)] text-lg font-medium text-white">{brand}</p>
+          </div>
           <p className="text-sm leading-relaxed text-slate-400">
             High-conversion group trips with clear itineraries, transparent pricing, and a community
             you will want to travel with again.

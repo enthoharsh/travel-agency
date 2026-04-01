@@ -1,9 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Compass, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import type { SiteSettings } from "@/types/site-settings";
 import { cn } from "@/lib/utils";
 // import { Button } from "@/components/ui/button"; // Agar shadcn use kar rahe ho, nahi toh normal button use karo
 
@@ -13,12 +15,18 @@ const NAV_LINKS = [
   { href: "/community", label: "Community" },
 ];
 
-export function SiteNavbar() {
+type SiteNavbarProps = {
+  settings?: SiteSettings | null;
+};
+
+export function SiteNavbar({ settings }: SiteNavbarProps) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
 
   const isHome = pathname === "/";
+  const brand = settings?.siteTitle?.trim() || "The Nomad Project";
+  const logoSrc = settings?.logoUrl?.trim() || "/logo.png";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -53,16 +61,16 @@ export function SiteNavbar() {
         >
           <span
             className={cn(
-              "flex size-9 items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-105",
+              "relative flex size-9 items-center justify-center overflow-hidden rounded-full transition-transform duration-300 group-hover:scale-105",
               onHero
-                ? "bg-white/15 text-amber-300 ring-1 ring-white/25"
-                : "bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-md shadow-orange-500/25",
+                ? "bg-white ring-1 ring-white/25"
+                : "bg-white shadow-md shadow-orange-500/25",
             )}
           >
-            <Compass className="size-5" strokeWidth={2} />
+            <Image src={logoSrc} alt={`${brand} logo`} fill className="object-contain p-1" sizes="36px" priority />
           </span>
           <span className="font-[family-name:var(--font-display)] text-base font-medium tracking-tight md:text-lg">
-            The Nomad Project
+            {brand}
           </span>
         </Link>
 

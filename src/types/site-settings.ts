@@ -1,5 +1,6 @@
 export type SiteSettings = {
   siteTitle: string | null;
+  logoUrl: string | null;
   supportEmail: string | null;
   supportPhone: string | null;
   addressLine: string | null;

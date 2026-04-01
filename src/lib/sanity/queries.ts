@@ -50,6 +50,7 @@ export const tripBySlugQuery = groq`*[_type == "trip" && slug.current == $slug][
 
 export const siteSettingsQuery = groq`*[_type == "siteSettings"][0] {
   siteTitle,
+  "logoUrl": brandLogo.asset->url,
   supportEmail,
   supportPhone,
   addressLine,

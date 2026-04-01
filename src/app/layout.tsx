@@ -21,12 +21,22 @@ const fraunces = Fraunces({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(getSiteUrl()),
-  title: "The Nomad Project | Group Trips and Adventures",
-  description:
-    "Discover high-energy group trips with clear itineraries, transparent pricing, and smooth token booking.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const siteSettings = await getSiteSettings();
+  const brand = siteSettings?.siteTitle?.trim() || "The Nomad Project";
+  const logo = siteSettings?.logoUrl?.trim() || "/logo.png";
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    title: `${brand} | Group Trips and Adventures`,
+    description:
+      "Discover high-energy group trips with clear itineraries, transparent pricing, and smooth token booking.",
+    icons: {
+      icon: logo,
+      shortcut: logo,
+      apple: logo,
+    },
+  };
+}
 
 export default async function RootLayout({
   children,
@@ -41,7 +51,7 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full scroll-smooth antialiased`}
     >
       <body className="min-h-full flex flex-col bg-white text-slate-900">
-        <SiteNavbar />
+        <SiteNavbar settings={siteSettings} />
         <main className="flex-1 pt-16">{children}</main>
         <SiteFooter settings={siteSettings} />
       </body>
