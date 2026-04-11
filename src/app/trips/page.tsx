@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { TripCard } from "@/components/shared/trip-card";
 import { Reveal } from "@/components/ui/reveal";
@@ -94,24 +95,42 @@ export default async function TripsPage({ searchParams }: TripsPageProps) {
   };
 
   return (
-    <div className="bg-gradient-to-b from-slate-50 to-white pb-20 pt-6 md:pt-10">
-      <section className="section-shell">
-        <Reveal>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700/90">
-            Departures
-          </p>
-          <h1 className="display-heading mt-2 text-3xl font-semibold md:text-4xl">
-            Upcoming Group Trips
-          </h1>
-          <p className="mt-3 max-w-2xl text-slate-600">
-            Browse all departures with clear pricing, token amount, and current seat availability.
-          </p>
-          {hasActiveFilters && (
-            <p className="mt-3 text-sm text-slate-600">
+    <div className="bg-gradient-to-b from-slate-50 to-white pb-20">
+      {/* Hero banner */}
+      <section className="relative -mt-16 min-h-[280px] overflow-hidden md:min-h-[360px]">
+        <Image
+          src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1920&q=85&auto=format&fit=crop"
+          alt=""
+          fill
+          priority
+          className="object-cover"
+          sizes="100vw"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/75 via-slate-950/60 to-slate-950/80" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-amber-500/10 via-transparent to-transparent" />
+        <div className="section-shell relative z-10 flex min-h-[280px] flex-col justify-end pb-10 pt-28 md:min-h-[360px] md:pb-14 md:pt-36">
+          <Reveal>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-300/95">
+              Departures
+            </p>
+            <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-semibold leading-tight tracking-tight text-white md:text-5xl">
+              Upcoming Group Trips
+            </h1>
+            <p className="mt-3 max-w-2xl text-slate-200/90 md:text-lg">
+              Browse all departures with clear pricing, token amounts, and live seat availability.
+            </p>
+          </Reveal>
+        </div>
+      </section>
+
+      <section className="section-shell pt-8 md:pt-12">
+        {hasActiveFilters && (
+          <Reveal>
+            <p className="mb-4 text-sm text-slate-600">
               Showing {sortedTrips.length} result{sortedTrips.length === 1 ? "" : "s"} for active filters.
             </p>
-          )}
-        </Reveal>
+          </Reveal>
+        )}
 
         <div className="mt-6 rounded-2xl border border-slate-200/80 bg-white p-4">
           <form method="get" className="grid gap-3 md:grid-cols-4">

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
+import { MessageCircle, ShieldCheck } from "lucide-react";
 import { TripReserveButton } from "@/components/trip/trip-reserve-button";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +12,7 @@ type TripMobileBookingBarProps = {
   tripSlug: string;
   tripTitle: string;
   enquiryHref: string;
+  whatsappHref?: string;
   className?: string;
 };
 
@@ -22,6 +23,7 @@ export function TripMobileBookingBar({
   tripSlug,
   tripTitle,
   enquiryHref,
+  whatsappHref,
   className,
 }: TripMobileBookingBarProps) {
   return (
@@ -40,10 +42,21 @@ export function TripMobileBookingBar({
             </p>
             <p className="text-[11px] text-amber-800">{seatsLeft} seats left</p>
           </div>
-          <div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:flex sm:items-center">
-            <Link href={enquiryHref} className="btn-primary min-h-[44px] px-4 text-sm shadow-md">
+          <div className="grid w-full gap-2 sm:w-auto sm:flex sm:items-center" style={{ gridTemplateColumns: whatsappHref ? "1fr 1fr 1fr" : "1fr 1fr" }}>
+            <Link href={enquiryHref} className="btn-primary min-h-[44px] px-3 text-sm shadow-md">
               Enquire
             </Link>
+            {whatsappHref && (
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-emerald-600 px-3 text-sm font-semibold text-white shadow-md transition-colors hover:bg-emerald-500"
+              >
+                <MessageCircle className="size-4" />
+                <span className="hidden xs:inline">WhatsApp</span>
+              </a>
+            )}
             <div className="w-full sm:w-[140px]">
               <TripReserveButton
                 tripSlug={tripSlug}

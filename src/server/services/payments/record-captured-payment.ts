@@ -1,5 +1,13 @@
 import { getDb } from "@/lib/mongodb";
 import { getRazorpay } from "@/lib/razorpay";
+import {
+  isEmailSendingEnabled,
+  isLikelyValidEmail,
+  sendTransactionalEmail,
+} from "@/server/email/send-transactional";
+import { formatMoneyPaise, paymentConfirmationHtml } from "@/server/email/templates";
+import { getSiteSettings } from "@/lib/sanity/site-settings";
+import type { Traveler } from "@/types/booking";
 
 export type PaymentRecordSource = "client_verify" | "webhook";
 
@@ -10,6 +18,7 @@ type ResolvedOrder = {
   currency: string;
   personCount: number;
   bookingIntentId?: string;
+  travelers?: Traveler[];
   customer?: {
     fullName?: string;
     email?: string;
@@ -53,6 +62,7 @@ export async function recordCapturedPayment(params: {
             ? Math.floor(row.personCount)
             : 1,
         bookingIntentId: row.bookingIntentId ? String(row.bookingIntentId) : undefined,
+        travelers: Array.isArray(row.travelers) ? (row.travelers as Traveler[]) : [],
         customer:
           row.customer && typeof row.customer === "object"
             ? {
@@ -110,6 +120,7 @@ export async function recordCapturedPayment(params: {
     orderId,
     bookingIntentId: resolved.bookingIntentId ?? null,
     personCount: resolved.personCount,
+    travelers: resolved.travelers ?? [],
     customer: resolved.customer ?? null,
     tripSlug: resolved.tripSlug,
     tripTitle: resolved.tripTitle,
@@ -173,6 +184,7 @@ export async function recordCapturedPayment(params: {
         amountPaise: resolved.amountPaise,
         currency: resolved.currency,
         personCount: resolved.personCount,
+        travelers: resolved.travelers ?? [],
         status: "paid",
         source,
         ...(resolved.customer ? { customer: resolved.customer } : {}),
@@ -191,6 +203,43 @@ export async function recordCapturedPayment(params: {
     tripSlug: resolved.tripSlug,
     source,
   });
+
+  const customerEmail = resolved.customer?.email;
+  if (customerEmail && isLikelyValidEmail(customerEmail) && isEmailSendingEnabled()) {
+    const alreadySent = await db.collection("payments").findOne({
+      paymentId,
+      confirmationEmailSentAt: { $exists: true },
+    });
+    if (!alreadySent) {
+      const settings = await getSiteSettings();
+      const siteTitle = settings?.siteTitle ?? null;
+      const replyTo = settings?.supportEmail ?? null;
+      const amountLabel = formatMoneyPaise(resolved.amountPaise, resolved.currency);
+      const html = paymentConfirmationHtml({
+        fullName: resolved.customer?.fullName,
+        tripTitle: resolved.tripTitle,
+        amountLabel,
+        siteTitle,
+      });
+      const result = await sendTransactionalEmail({
+        to: customerEmail,
+        subject: `Payment received — ${resolved.tripTitle}`,
+        html,
+        replyTo,
+      });
+      if (result.ok) {
+        await db.collection("payments").updateOne(
+          { paymentId },
+          { $set: { confirmationEmailSentAt: new Date() } },
+        );
+      } else {
+        console.error("[payments:record] confirmation email failed", {
+          paymentId,
+          error: result.error,
+        });
+      }
+    }
+  }
 
   return { ok: true };
 }

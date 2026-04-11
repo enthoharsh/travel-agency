@@ -13,7 +13,7 @@ import {
 import { TripCard } from "@/components/shared/trip-card";
 import { HeroTripSearch } from "@/components/home/hero-trip-search";
 import { Reveal } from "@/components/ui/reveal";
-import type { Trip } from "@/types/trip";
+import type { Trip, TripTestimonial } from "@/types/trip";
 import { resolveTripImageUrl } from "@/lib/trip-media";
 
 const whyItems = [
@@ -39,11 +39,21 @@ const whyItems = [
   },
 ];
 
-const testimonials = [
+
+const quickFilters = [
+  { label: "Budget under Rs. 60k", href: "/trips?budget=under-60000" },
+  { label: "Summer departures", href: "/trips?month=May" },
+  { label: "First international trip", href: "/trips?destination=Thailand" },
+  { label: "Culture and history", href: "/trips?destination=Uzbekistan" },
+];
+
+const partnerProof = ["Razorpay Secure Checkout", "Small Group Certified", "Verified Departure Hosts", "24x7 Trip Support"];
+
+const fallbackTestimonials = [
   {
     name: "Ananya K.",
     place: "Bengaluru",
-    text: "The Nomad Project felt less like a tour and more like traveling with friends who actually care.",
+    text: "Exoamb Travels felt less like a tour and more like traveling with friends who actually care.",
     rating: 5,
     image:
       "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&q=80&auto=format&fit=crop",
@@ -66,20 +76,12 @@ const testimonials = [
   },
 ];
 
-const quickFilters = [
-  { label: "Budget under Rs. 60k", href: "/trips?budget=under-60000" },
-  { label: "Summer departures", href: "/trips?month=May" },
-  { label: "First international trip", href: "/trips?destination=Thailand" },
-  { label: "Culture and history", href: "/trips?destination=Uzbekistan" },
-];
-
-const partnerProof = ["Razorpay Secure Checkout", "Small Group Certified", "Verified Departure Hosts", "24x7 Trip Support"];
-
 type HomeContentProps = {
   trips: Trip[];
+  sanityTestimonials?: TripTestimonial[];
 };
 
-export function HomeContent({ trips }: HomeContentProps) {
+export function HomeContent({ trips, sanityTestimonials = [] }: HomeContentProps) {
   const popular = Array.from(
     trips.reduce((acc, trip) => {
       const key = trip.destination.trim();
@@ -112,6 +114,7 @@ export function HomeContent({ trips }: HomeContentProps) {
     <div className="bg-slate-50">
       {/* Hero — same copy + enhanced visuals */}
       <section className="relative -mt-16 min-h-[min(100dvh,920px)] overflow-hidden">
+        {/* Fallback image — always present for SSR / no-video environments */}
         <Image
           src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=1920&q=85&auto=format&fit=crop"
           alt=""
@@ -120,13 +123,25 @@ export function HomeContent({ trips }: HomeContentProps) {
           className="object-cover"
           sizes="100vw"
         />
+        {/* Video hero — aerial coastal travel footage (Mixkit, royalty-free) */}
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          poster="https://assets.mixkit.co/videos/5363/5363-thumb-720-0.jpg"
+          className="absolute inset-0 h-full w-full object-cover"
+          aria-hidden="true"
+        >
+          <source src="https://assets.mixkit.co/videos/5363/5363-1080.mp4" type="video/mp4" />
+        </video>
         <div className="absolute inset-0 bg-gradient-to-b from-slate-950/85 via-slate-950/55 to-slate-950/92" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-amber-500/15 via-transparent to-transparent" />
 
         <div className="section-shell relative z-10 flex min-h-[min(100dvh,920px)] flex-col justify-center pb-16 pt-24 md:pb-24 md:pt-28">
           <Reveal>
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-amber-300/95">
-              Group Trips by The Nomad Project
+              Group Trips by Exoamb Travels
             </p>
             <h1 className="mt-5 max-w-4xl font-[family-name:var(--font-display)] text-4xl font-semibold leading-[1.08] tracking-tight text-white md:text-6xl lg:text-7xl">
               Plan less. Travel deeper. Make lifelong travel friends.
@@ -143,7 +158,7 @@ export function HomeContent({ trips }: HomeContentProps) {
                 Explore Packages
               </Link>
               <Link
-                href="/legal/contact-us"
+                href="/contact"
                 className="btn-ghost-light"
               >
                 Plan Trip
@@ -317,7 +332,7 @@ export function HomeContent({ trips }: HomeContentProps) {
         </div>
       </section>
 
-      {/* Testimonials — new */}
+      {/* Testimonials */}
       <section className="section-spacing bg-slate-100/80">
         <div className="section-shell">
           <Reveal>
@@ -347,37 +362,85 @@ export function HomeContent({ trips }: HomeContentProps) {
               </div>
             </div>
           </Reveal>
-          <div className="mt-10 grid gap-8 md:grid-cols-3">
-            {testimonials.map((t, i) => (
-              <Reveal key={t.name} delayMs={i * 80}>
-                <article className="card-base flex h-full flex-col p-6 shadow-md transition-all duration-500 hover:-translate-y-1 hover:shadow-xl">
-                  <div className="flex items-center gap-3">
-                    <div className="relative size-12 overflow-hidden rounded-full ring-2 ring-amber-200/80">
-                      <Image
-                        src={t.image}
-                        alt={t.name}
-                        width={48}
-                        height={48}
-                        className="h-full w-full object-cover"
-                      />
+          {sanityTestimonials.length > 0 ? (
+            <div className="mt-10 grid gap-8 md:grid-cols-3">
+              {sanityTestimonials.slice(0, 6).map((t, i) => (
+                <Reveal key={t.id} delayMs={i * 80}>
+                  <article className="card-base flex h-full flex-col p-6 shadow-md transition-all duration-500 hover:-translate-y-1 hover:shadow-xl">
+                    <div className="flex items-center gap-3">
+                      {t.avatarUrl ? (
+                        <div className="relative size-12 overflow-hidden rounded-full ring-2 ring-amber-200/80">
+                          <Image
+                            src={t.avatarUrl}
+                            alt={t.name}
+                            width={48}
+                            height={48}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                      ) : (
+                        <div className="flex size-12 items-center justify-center rounded-full bg-amber-100 ring-2 ring-amber-200/80">
+                          <span className="text-lg font-bold text-amber-700">{t.name.charAt(0)}</span>
+                        </div>
+                      )}
+                      <div>
+                        <p className="font-semibold text-slate-900">{t.name}</p>
+                        {t.role && <p className="text-xs text-slate-500">{t.role}</p>}
+                      </div>
                     </div>
-                    <div>
-                      <p className="font-semibold text-slate-900">{t.name}</p>
-                      <p className="text-xs text-slate-500">{t.place}</p>
+                    {t.rating && (
+                      <div className="mt-4 flex gap-0.5 text-amber-400">
+                        {Array.from({ length: t.rating }).map((_, j) => (
+                          <span key={j} className="text-lg leading-none">★</span>
+                        ))}
+                      </div>
+                    )}
+                    <p className="mt-4 flex-1 text-sm leading-relaxed text-slate-700">&ldquo;{t.quote}&rdquo;</p>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-10 grid gap-8 md:grid-cols-3">
+              {fallbackTestimonials.map((t, i) => (
+                <Reveal key={t.name} delayMs={i * 80}>
+                  <article className="card-base flex h-full flex-col p-6 shadow-md transition-all duration-500 hover:-translate-y-1 hover:shadow-xl">
+                    <div className="flex items-center gap-3">
+                      <div className="relative size-12 overflow-hidden rounded-full ring-2 ring-amber-200/80">
+                        <Image
+                          src={t.image}
+                          alt={t.name}
+                          width={48}
+                          height={48}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <div>
+                        <p className="font-semibold text-slate-900">{t.name}</p>
+                        <p className="text-xs text-slate-500">{t.place}</p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="mt-4 flex gap-0.5 text-amber-400">
-                    {Array.from({ length: t.rating }).map((_, j) => (
-                      <span key={j} className="text-lg leading-none">
-                        ★
-                      </span>
-                    ))}
-                  </div>
-                  <p className="mt-4 flex-1 text-sm leading-relaxed text-slate-700">&ldquo;{t.text}&rdquo;</p>
-                </article>
-              </Reveal>
-            ))}
-          </div>
+                    <div className="mt-4 flex gap-0.5 text-amber-400">
+                      {Array.from({ length: t.rating }).map((_, j) => (
+                        <span key={j} className="text-lg leading-none">★</span>
+                      ))}
+                    </div>
+                    <p className="mt-4 flex-1 text-sm leading-relaxed text-slate-700">&ldquo;{t.text}&rdquo;</p>
+                  </article>
+                </Reveal>
+              ))}
+            </div>
+          )}
+          <Reveal delayMs={120}>
+            <div className="mt-8 text-center">
+              <Link
+                href="/reviews"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-amber-700 transition-colors hover:text-amber-600"
+              >
+                Read all traveler reviews →
+              </Link>
+            </div>
+          </Reveal>
         </div>
       </section>
 

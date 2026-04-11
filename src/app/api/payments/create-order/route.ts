@@ -4,6 +4,15 @@ import { getDb } from "@/lib/mongodb";
 import { getRazorpay } from "@/lib/razorpay";
 import { getTripBySlug } from "@/lib/sanity/trips";
 import { expireStaleBookingHolds } from "@/server/services/bookings/holds";
+import type { Db } from "mongodb";
+import type { Traveler } from "@/types/booking";
+
+type TravelerInput = {
+  name?: string;
+  age?: number | string;
+  gender?: string;
+  notes?: string;
+};
 
 type Body = {
   tripSlug?: string;
@@ -13,8 +22,10 @@ type Body = {
     email?: string;
     phone?: string;
   };
+  travelers?: TravelerInput[];
 };
-const MAX_PERSONS_PER_PAYMENT = 4;
+
+const MAX_PERSONS_PER_TRIP = 4;
 const SEAT_HOLD_MINUTES = 10;
 
 function normalizePhone(input: string) {
@@ -39,6 +50,106 @@ function validateCustomer(customer: Body["customer"]) {
   return { ok: true as const, fullName, email, phone };
 }
 
+function validateTravelers(
+  travelers: TravelerInput[] | undefined,
+  personCount: number,
+): { ok: true; travelers: Traveler[] } | { ok: false; error: string } {
+  if (!Array.isArray(travelers) || travelers.length !== personCount) {
+    return {
+      ok: false,
+      error: `Please provide details for all ${personCount} traveler(s).`,
+    };
+  }
+
+  const result: Traveler[] = [];
+  for (let i = 0; i < travelers.length; i++) {
+    const t = travelers[i];
+    const name = String(t.name ?? "").trim();
+    const age = Number(t.age);
+    const gender = String(t.gender ?? "").toLowerCase();
+
+    if (!name || name.length < 2) {
+      return { ok: false, error: `Traveler ${i + 1}: please enter a full name (at least 2 characters).` };
+    }
+    if (!Number.isInteger(age) || age < 1 || age > 100) {
+      return { ok: false, error: `Traveler ${i + 1}: please enter a valid age (1–100).` };
+    }
+    if (!["male", "female", "other"].includes(gender)) {
+      return { ok: false, error: `Traveler ${i + 1}: please select a gender.` };
+    }
+
+    result.push({
+      name,
+      age,
+      gender: gender as Traveler["gender"],
+      notes: String(t.notes ?? "").trim() || undefined,
+    });
+  }
+
+  return { ok: true, travelers: result };
+}
+
+/**
+ * Returns the total number of persons already booked or actively held
+ * for a trip by the given email or phone.
+ */
+async function getAlreadyBookedPersons(
+  db: Db,
+  tripSlug: string,
+  email: string,
+  phone: string,
+): Promise<number> {
+  const now = new Date();
+
+  const [capturedRow, holdRow] = await Promise.all([
+    db
+      .collection("payments")
+      .aggregate<{ total: number }>([
+        {
+          $match: {
+            status: "captured",
+            tripSlug,
+            $or: [{ "customer.email": email }, { "customer.phone": phone }],
+          },
+        },
+        {
+          $group: {
+            _id: null,
+            total: {
+              $sum: { $cond: [{ $gt: ["$personCount", 0] }, "$personCount", 1] },
+            },
+          },
+        },
+      ])
+      .next(),
+
+    db
+      .collection("booking_intents")
+      .aggregate<{ total: number }>([
+        {
+          $match: {
+            status: "initiated",
+            holdStatus: "active",
+            tripSlug,
+            expiresAt: { $gt: now },
+            $or: [{ "customer.email": email }, { "customer.phone": phone }],
+          },
+        },
+        {
+          $group: {
+            _id: null,
+            total: {
+              $sum: { $cond: [{ $gt: ["$personCount", 0] }, "$personCount", 1] },
+            },
+          },
+        },
+      ])
+      .next(),
+  ]);
+
+  return (capturedRow?.total ?? 0) + (holdRow?.total ?? 0);
+}
+
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as Body;
@@ -48,15 +159,21 @@ export async function POST(request: Request) {
     if (!tripSlug) {
       return NextResponse.json({ error: "tripSlug is required." }, { status: 400 });
     }
-    if (!Number.isInteger(personCount) || personCount < 1 || personCount > MAX_PERSONS_PER_PAYMENT) {
+    if (!Number.isInteger(personCount) || personCount < 1 || personCount > MAX_PERSONS_PER_TRIP) {
       return NextResponse.json(
-        { error: `personCount must be between 1 and ${MAX_PERSONS_PER_PAYMENT}.` },
+        { error: `personCount must be between 1 and ${MAX_PERSONS_PER_TRIP}.` },
         { status: 400 },
       );
     }
+
     const customerValidation = validateCustomer(body.customer);
     if (!customerValidation.ok) {
       return NextResponse.json({ error: customerValidation.error }, { status: 400 });
+    }
+
+    const travelersValidation = validateTravelers(body.travelers, personCount);
+    if (!travelersValidation.ok) {
+      return NextResponse.json({ error: travelersValidation.error }, { status: 400 });
     }
 
     const trip = await getTripBySlug(tripSlug);
@@ -69,9 +186,6 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid token amount for this trip." }, { status: 400 });
     }
 
-    // IMPORTANT:
-    // getTripBySlug() already returns effective seats after subtracting captured + active holds.
-    // Do not subtract again here, otherwise availability is double-counted and falsely shows sold out.
     if (trip.seatsLeft <= 0) {
       return NextResponse.json(
         { error: "This trip is sold out (or temporarily fully reserved)." },
@@ -87,13 +201,40 @@ export async function POST(request: Request) {
 
     const db = await getDb();
     await expireStaleBookingHolds();
+
+    // Check if this customer has already reached the per-trip booking limit
+    const alreadyBooked = await getAlreadyBookedPersons(
+      db,
+      tripSlug,
+      customerValidation.email,
+      customerValidation.phone,
+    );
+
+    if (alreadyBooked >= MAX_PERSONS_PER_TRIP) {
+      return NextResponse.json(
+        {
+          error: `You have already booked the maximum ${MAX_PERSONS_PER_TRIP} persons for this trip.`,
+        },
+        { status: 400 },
+      );
+    }
+
+    const remaining = MAX_PERSONS_PER_TRIP - alreadyBooked;
+    if (personCount > remaining) {
+      return NextResponse.json(
+        {
+          error: `You already have ${alreadyBooked} person(s) reserved for this trip. You can book at most ${remaining} more.`,
+        },
+        { status: 400 },
+      );
+    }
+
     const now = new Date();
-
     const razorpay = getRazorpay();
-    const receipt = `tnp_${Date.now()}`.slice(0, 40);
+    const receipt = `ext_${Date.now()}`.slice(0, 40);
     const bookingIntentId = randomUUID();
-
     const expiresAt = new Date(now.getTime() + SEAT_HOLD_MINUTES * 60_000);
+
     const order = await razorpay.orders.create({
       amount: amountPaise,
       currency: "INR",
@@ -122,6 +263,7 @@ export async function POST(request: Request) {
         email: customerValidation.email,
         phone: customerValidation.phone,
       },
+      travelers: travelersValidation.travelers,
       status: "initiated",
       holdStatus: "active",
       expiresAt,
@@ -139,6 +281,7 @@ export async function POST(request: Request) {
         email: customerValidation.email,
         phone: customerValidation.phone,
       },
+      travelers: travelersValidation.travelers,
       personCount,
       amountPaise: Number(order.amount),
       currency: order.currency ?? "INR",

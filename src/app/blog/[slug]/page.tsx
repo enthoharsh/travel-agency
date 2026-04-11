@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   const url = `${getSiteUrl()}/blog/${post.slug}`;
   return {
-    title: `${post.title} | The Nomad Project`,
+    title: `${post.title} | Exoamb Travels`,
     description: post.excerpt?.trim() || post.title,
     alternates: { canonical: url },
     openGraph: {

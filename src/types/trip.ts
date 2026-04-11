@@ -29,6 +29,12 @@ export type Trip = {
   highlights: string[];
   /** Optional cover image URL (Sanity asset or external). */
   imageUrl?: string;
+  /** Additional gallery image URLs from Sanity. */
+  images?: string[];
+  /** Short introductory paragraph for the trip (2–4 sentences). */
+  description?: string | null;
+  /** Theme tags used for filtering on /destinations (e.g. "adventure", "mountains"). */
+  themes?: string[];
   /** Optional average rating 1–5. */
   rating?: number;
   /** Day-by-day itinerary from Sanity (optional). */

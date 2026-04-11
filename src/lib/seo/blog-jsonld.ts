@@ -27,7 +27,7 @@ export function buildBlogArticleJsonLd(params: {
       : {}),
     publisher: {
       "@type": "Organization",
-      name: "The Nomad Project",
+      name: "Exoamb Travels",
       url: base,
     },
   };

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CheckCircle2, ShieldCheck, Sparkles, XCircle } from "lucide-react";
+import { CheckCircle2, MessageCircle, ShieldCheck, Sparkles, XCircle } from "lucide-react";
 import { JsonLd } from "@/components/seo/json-ld";
 import { TripPageHero } from "@/components/trip/trip-page-hero";
 import { TripItinerary } from "@/components/trip/trip-itinerary";
@@ -9,6 +9,7 @@ import { TripEnquiryForm } from "@/components/trip/trip-enquiry-form";
 import { TripMobileBookingBar } from "@/components/trip/trip-mobile-booking-bar";
 import { TripReserveButton } from "@/components/trip/trip-reserve-button";
 import { TripTestimonials } from "@/components/trip/trip-testimonials";
+import { TripGallery } from "@/components/trip/trip-gallery";
 import { buildTripJsonLd } from "@/lib/seo/trip-jsonld";
 import { getSiteUrl } from "@/lib/site-url";
 import { resolveTripImageUrl } from "@/lib/trip-media";
@@ -22,14 +23,14 @@ export async function generateMetadata({ params }: TripDetailPageProps): Promise
   const { slug } = await params;
   const trip = await getTripBySlug(slug);
   if (!trip) {
-    return { title: "Trip | The Nomad Project" };
+    return { title: "Trip | Exoamb Travels" };
   }
   const siteUrl = getSiteUrl();
   const canonical = `${siteUrl}/trips/${trip.slug}`;
   const ogImage = resolveTripImageUrl(trip.slug, trip.imageUrl);
 
   return {
-    title: `${trip.title} | The Nomad Project`,
+    title: `${trip.title} | Exoamb Travels`,
     description: `${trip.destination} — ${trip.duration}. Group trip with transparent pricing and token booking.`,
     alternates: { canonical },
     openGraph: {
@@ -57,6 +58,10 @@ export default async function TripDetailPage({ params }: TripDetailPageProps) {
 
   const siteUrl = getSiteUrl();
   const tripJsonLd = buildTripJsonLd(trip, siteUrl);
+  const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.trim();
+  const waHref = whatsappNumber
+    ? `https://wa.me/${whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(`Hi! I'm interested in "${trip.title}" and have a few questions.`)}`
+    : null;
 
   return (
     <div className="pb-28 lg:pb-12">
@@ -85,6 +90,16 @@ export default async function TripDetailPage({ params }: TripDetailPageProps) {
         </section>
         <div className="grid gap-10 lg:grid-cols-[1fr_380px] lg:items-start lg:gap-12">
           <div className="space-y-8">
+            {trip.description && (
+              <section className="scroll-mt-28 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-lg shadow-slate-900/5 md:p-8">
+                <p className="text-base leading-relaxed text-slate-700">{trip.description}</p>
+              </section>
+            )}
+
+            {(trip.images?.length ?? 0) > 0 && (
+              <TripGallery images={trip.images!} tripTitle={trip.title} />
+            )}
+
             <section id="trip-highlights" className="scroll-mt-28 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-lg shadow-slate-900/5 md:p-8">
               <div className="flex items-center gap-2">
                 <Sparkles className="size-5 text-amber-600" aria-hidden />
@@ -178,12 +193,24 @@ export default async function TripDetailPage({ params }: TripDetailPageProps) {
                   />
                 </div>
 
-                <Link
-                  href="/legal/contact-us"
-                  className="mt-4 block text-center text-sm font-medium text-slate-700 underline underline-offset-4 hover:text-slate-900"
-                >
-                  Need help? Talk to support
-                </Link>
+                {waHref ? (
+                  <a
+                    href={waHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-emerald-500"
+                  >
+                    <MessageCircle className="size-4" />
+                    Ask us on WhatsApp
+                  </a>
+                ) : (
+                  <Link
+                    href="/legal/contact-us"
+                    className="mt-4 block text-center text-sm font-medium text-slate-700 underline underline-offset-4 hover:text-slate-900"
+                  >
+                    Need help? Talk to support
+                  </Link>
+                )}
               </div>
             </div>
           </aside>
@@ -197,6 +224,7 @@ export default async function TripDetailPage({ params }: TripDetailPageProps) {
         tripSlug={trip.slug}
         tripTitle={trip.title}
         enquiryHref="#trip-enquiry"
+        whatsappHref={waHref ?? undefined}
       />
     </div>
   );

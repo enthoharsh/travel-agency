@@ -33,7 +33,10 @@ type SanityTrip = {
   inclusions?: string[];
   exclusions?: string[];
   highlights?: string[];
+  description?: string | null;
+  themes?: string[] | null;
   imageUrl?: string | null;
+  images?: (string | null)[] | null;
   rating?: number | null;
   itinerary?: SanityItineraryDay[] | null;
   testimonials?: SanityTestimonialRow[] | null;
@@ -80,7 +83,10 @@ function toTrip(item: SanityTrip): Trip {
     inclusions: item.inclusions ?? [],
     exclusions: item.exclusions ?? [],
     highlights: item.highlights ?? [],
+    description: item.description ?? null,
+    themes: Array.isArray(item.themes) ? item.themes.filter(Boolean) : [],
     imageUrl: item.imageUrl ?? undefined,
+    images: Array.isArray(item.images) ? (item.images.filter(Boolean) as string[]) : [],
     rating: item.rating ?? undefined,
     itinerary: normalizeItinerary(item.itinerary),
     testimonials: normalizeTestimonials(item.testimonials),

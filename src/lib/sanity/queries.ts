@@ -13,7 +13,10 @@ export const tripsQuery = groq`*[_type == "trip"] | order(startDate asc) {
   inclusions,
   exclusions,
   highlights,
+  description,
+  themes,
   "imageUrl": coverImage.asset->url,
+  "images": images[].asset->url,
   rating
 }`;
 
@@ -30,7 +33,10 @@ export const tripBySlugQuery = groq`*[_type == "trip" && slug.current == $slug][
   inclusions,
   exclusions,
   highlights,
+  description,
+  themes,
   "imageUrl": coverImage.asset->url,
+  "images": images[].asset->url,
   rating,
   "itinerary": itinerary[] {
     dayNumber,
@@ -57,6 +63,20 @@ export const siteSettingsQuery = groq`*[_type == "siteSettings"][0] {
   instagramUrl,
   twitterUrl,
   facebookUrl
+}`;
+
+export const allTestimonialsQuery = groq`*[_type == "testimonial"] | order(_createdAt desc) {
+  "id": _id,
+  authorName,
+  quote,
+  authorRole,
+  "avatarUrl": avatar.asset->url,
+  rating
+}`;
+
+export const topTripsQuery = groq`*[_type == "trip"] | order(startDate asc)[0...3] {
+  "slug": slug.current,
+  title
 }`;
 
 export const postsListQuery = groq`*[_type == "post" && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())] | order(publishedAt desc) {

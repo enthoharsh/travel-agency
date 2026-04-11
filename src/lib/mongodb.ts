@@ -38,7 +38,7 @@ export async function getDb() {
   }
 
   const mongoClient =
-    globalForMongo.mongoClient ?? new MongoClient(uri, { appName: "nomad-web" });
+    globalForMongo.mongoClient ?? new MongoClient(uri, { appName: "exoamb-web" });
 
   if (process.env.NODE_ENV !== "production") {
     globalForMongo.mongoClient = mongoClient;

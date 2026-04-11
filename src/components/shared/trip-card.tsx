@@ -73,6 +73,9 @@ export function TripCard({ trip, className }: TripCardProps) {
             <p className="text-2xl font-bold tabular-nums text-slate-900">
               Rs. {trip.priceFrom.toLocaleString("en-IN")}
             </p>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Token: Rs. {trip.tokenAmount.toLocaleString("en-IN")} / person
+            </p>
           </div>
         </div>
         <Link

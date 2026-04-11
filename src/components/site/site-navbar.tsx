@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
   { href: "/trips", label: "Trips" },
+  { href: "/destinations", label: "Destinations" },
   { href: "/blog", label: "Journal" },
   { href: "/community", label: "Community" },
 ];
@@ -25,7 +26,7 @@ export function SiteNavbar({ settings }: SiteNavbarProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   const isHome = pathname === "/";
-  const brand = settings?.siteTitle?.trim() || "The Nomad Project";
+  const brand = settings?.siteTitle?.trim() || "Exoamb Travels";
   const logoSrc = settings?.logoUrl?.trim() || "/logo.png";
 
   useEffect(() => {
@@ -97,7 +98,7 @@ export function SiteNavbar({ settings }: SiteNavbarProps) {
             </Link>
           ))}
           <Link
-            href="/legal/contact-us"
+            href="/contact"
             className={cn(
               "ml-4 inline-flex min-h-[44px] items-center rounded-full px-5 py-2.5 text-sm font-semibold transition-all hover:scale-105 active:scale-95",
               onHero
@@ -145,7 +146,7 @@ export function SiteNavbar({ settings }: SiteNavbarProps) {
           </Link>
         ))}
         <Link
-          href="/legal/contact-us"
+          href="/contact"
           className="btn-primary mt-2 w-full"
         >
           Contact Us

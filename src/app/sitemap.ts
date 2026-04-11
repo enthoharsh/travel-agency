@@ -8,11 +8,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
     "",
     "/trips",
+    "/destinations",
     "/blog",
     "/community",
+    "/reviews",
+    "/faqs",
+    "/contact",
     "/legal/privacy-policy",
     "/legal/terms-and-conditions",
-    "/legal/contact-us",
   ];
 
   const staticPages = staticRoutes.map((path) => ({

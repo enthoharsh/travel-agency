@@ -31,7 +31,7 @@ export function BlogPostCard({ post }: { post: BlogPostListItem }) {
             />
           ) : (
             <div className="flex h-full items-center justify-center bg-gradient-to-br from-slate-100 to-amber-50/80 text-sm text-slate-400">
-              The Nomad Project
+              Exoamb Travels
             </div>
           )}
         </div>

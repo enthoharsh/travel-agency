@@ -5,13 +5,13 @@ import { getBlogPosts } from "@/lib/sanity/posts";
 import { getSiteUrl } from "@/lib/site-url";
 
 export const metadata: Metadata = {
-  title: "Travel Stories & Tips | The Nomad Project",
+  title: "Travel Stories & Tips | Exoamb Travels",
   description:
-    "Guides, stories, and trip inspiration from The Nomad Project — group travel done right.",
+    "Guides, stories, and trip inspiration from Exoamb Travels — group travel done right.",
   openGraph: {
-    title: "Travel Stories & Tips | The Nomad Project",
+    title: "Travel Stories & Tips | Exoamb Travels",
     description:
-      "Guides, stories, and trip inspiration from The Nomad Project — group travel done right.",
+      "Guides, stories, and trip inspiration from Exoamb Travels — group travel done right.",
     url: `${getSiteUrl()}/blog`,
     type: "website",
   },

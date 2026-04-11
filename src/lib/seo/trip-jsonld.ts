@@ -30,7 +30,7 @@ export function buildTripJsonLd(trip: Trip, siteUrl: string) {
         image: [imageUrl],
         brand: {
           "@type": "Brand",
-          name: "The Nomad Project",
+          name: "Exoamb Travels",
         },
         offers: {
           "@type": "Offer",
